@@ -1,0 +1,56 @@
+Translating Cinematic Conversation Camera's menu
+================================================
+
+You can translate the menu without touching the DLL. A translation is one
+JSON file next to this guide. Any text you leave out shows in English, so you
+can translate a little at a time.
+
+1. Copy English.json (it is in this folder) and rename the copy to the
+   dictionary code you want, for example zh.json, fr.json, ru.json, de.json.
+   Keep the name short and lowercase: it is the code the menu stores.
+
+2. The "$name" entry is your language's own name, shown in the Language
+   dropdown on the About page. Set it in your language, for example:
+
+     "$name": "简体中文",
+
+3. Each other line is a stable key, then your text. Change only the right
+   side, between the quotes:
+
+     "camera.minimumLines": "最少句数",
+
+   Never change the key on the left: that is how the menu finds the line.
+   A line left empty ("") shows in English.
+
+4. Keys that start with "page." are the page titles, "shot." the camera
+   angles, "move." the camera moves, "preset." the shipped presets, "look."
+   the light looks and "rules." the words preset conditions are described
+   with. The rest are named after the page they appear on.
+
+5. Keep every placeholder exactly as it is: {0}, {1} and so on. The menu
+   fills them in with numbers and names, and a translation may rearrange the
+   sentence around them. For example:
+
+     "keys.lookingAt": "当前注视:{0}",
+
+6. Keep the file in UTF-8.
+
+7. Chinese, Japanese, Korean and other alphabets need SKSE Menu Framework's
+   font for them. Players turn it on in SKSE/Plugins/SKSEMenuFramework.ini,
+   under [Fonts], for example EnableChinese = true, with a font that covers
+   the alphabet in Data/SKSE/Plugins/Fonts/. Please mention this on your
+   translation's page.
+
+8. Share it as your own mod, with the file at:
+
+     SKSE/Plugins/SceneDirector/Languages/<YOUR CODE>.json
+
+   Players install it alongside the main mod; it appears in the Language
+   dropdown on the About page automatically. A translation made for Skyrim's
+   own language is also picked up without any setup: a player whose Skyrim
+   runs in your language starts with your translation, as long as the code
+   matches (a Chinese Skyrim, for example, starts with zh.json).
+
+When Cinematic Conversation Camera updates, new or changed text shows in
+English until it is added to your file. Compare your file with the new
+English.json to find those lines. The log stays in English.

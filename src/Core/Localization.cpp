@@ -4,6 +4,9 @@
 
 #include <Windows.h>
 
+#include <ShlObj.h>
+#pragma comment(lib, "Ole32.lib")
+
 #include <algorithm>
 #include <chrono>
 #include <unordered_map>
@@ -179,10 +182,10 @@ namespace SD::Localization
 			wchar_t value[64]{};
 			const auto path = GameRoot() +
 				L"\\Data\\SKSE\\Plugins\\SD_user.ini";
-			const auto read = ::GetPrivateProfileStringW(kSection, kKey, L"en", value,
+			const auto read = ::GetPrivateProfileStringW(kSection, kKey, L"", value,
 				static_cast<DWORD>(std::size(value)), path.c_str());
 			if (read == 0) {
-				return std::string{ kEnglish };
+			return {};  // no explicit choice: Skyrim's language decides
 			}
 			// Codes are ASCII by convention; narrow explicitly rather than through
 			// iterators, which would be a lossy wchar_t -> char conversion.
@@ -224,43 +227,73 @@ namespace SD::Localization
 			return out;
 		}
 
+		// The primary record lives beside SceneDirector.log: Documents is
+		// outside a mod manager's virtual file system, where Data writes can be
+		// held in a shadow copy that never reaches the disk.
+		[[nodiscard]] std::wstring DocumentsPath()
+		{
+			wchar_t* documents = nullptr;
+			if (FAILED(::SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &documents))) {
+				return {};
+			}
+			std::wstring path = documents;
+			::CoTaskMemFree(documents);
+			path += L"\\My Games\\Skyrim Special Edition\\SKSE\\SceneDirector.language";
+			return path;
+		}
+
+		// Reads the choice back from the Documents record, trimming the newline.
+		[[nodiscard]] std::string ReadDocumentsRecord(const std::wstring& a_path)
+		{
+			std::ifstream file{ a_path.c_str(), std::ios::binary };
+			std::string code{ std::istreambuf_iterator<char>{file},
+				std::istreambuf_iterator<char>{} };
+			while (!code.empty() && (code.back() == '\n' || code.back() == '\r' ||
+				code.back() == ' ')) {
+				code.pop_back();
+			}
+			return code;
+		}
+
 	void SaveChoice(std::string_view a_code)
 	{
-		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
+		std::string problem;
+
+		// Primary record: Documents, which no mod manager virtualizes.
+		const auto documents = DocumentsPath();
+		if (documents.empty()) {
+			problem = "the Documents folder could not be located.";
+		} else {
+			std::ofstream file{ documents.c_str(), std::ios::binary | std::ios::trunc };
+			if (!file.is_open()) {
+				problem = "could not open the record in Documents.";
+			} else {
+				file << a_code << "\n";
+				file.close();
+
+				// Verify it landed; never trust the write alone.
+				if (ReadDocumentsRecord(documents) != std::string{ a_code }) {
+					problem = "the record in Documents did not persist.";
+				}
+			}
+		}
+
+		// Secondary record: the settings folder, best effort only. A mod
+		// manager can hold this write in a shadow copy, which is fine now that
+		// the Documents record is authoritative.
 		std::wstring wide;
 		for (const char c : a_code) {
 			wide.push_back(static_cast<wchar_t>(c));
 		}
-
-		// Verify the write actually landed. Under a mod manager's virtual file
-		// system the write can claim success and still never reach the disk,
-		// which would silently revert the language on the next launch.
-		std::string problem;
-		if (!::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
-			problem = "SD_user.ini rejected the write (error " +
-				std::to_string(::GetLastError()) + ").";
-		} else {
-			// Flush the profile cache; Windows buffers these writes.
+		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
+		if (::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
 			::WritePrivateProfileStringW(nullptr, nullptr, nullptr, path.c_str());
-
-			wchar_t readBack[16]{};
-			const auto got = ::GetPrivateProfileStringW(kSection, kKey, L"", readBack,
-				static_cast<DWORD>(std::size(readBack)), path.c_str());
-			std::string cameBack;
-			for (DWORD n = 0; n < got; ++n) {
-				cameBack.push_back(static_cast<char>(readBack[n]));
-			}
-			if (cameBack != std::string{ a_code }) {
-				problem = "SD_user.ini accepted the write but it did not persist (read "
-					"back \"" + cameBack + "\"). A mod manager's virtual file system "
-					"may be holding the file.";
-			}
 		}
 
 		if (problem.empty()) {
-			Trace("Interface language choice saved to SD_user.ini.");
+			Trace("Interface language choice saved.");
 		} else {
-			Trace(problem + " Path: " + NarrowDiagnostic(path));
+			Trace(problem + " Path: " + NarrowDiagnostic(documents));
 		}
 		SetSaveProblem(problem);
 	}
@@ -268,12 +301,73 @@ namespace SD::Localization
 		// One-time startup: English as the fallback, then the saved choice if its
 		// dictionary is present. Nothing is written here; a missing file just falls
 		// back to English until the menu writes a valid choice.
+		// The Documents record wins (it is the one the menu reliably writes);
+		// the ini entry is the fallback for a record written by an older build.
+		// The language Skyrim runs in, from the game's ini in Documents ("CHINESE",
+		// "ENGLISH"...), folded to a dictionary code. Falls back to "english".
+		[[nodiscard]] std::wstring DocumentsFolder()
+		{
+			wchar_t* documents = nullptr;
+			if (FAILED(::SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &documents))) {
+				return {};
+			}
+			std::wstring path = documents;
+			::CoTaskMemFree(documents);
+			return path;
+		}
+
+		[[nodiscard]] std::string SkyrimLanguageCode()
+		{
+			wchar_t value[64]{};
+			const auto ini = GameRoot().empty()
+				? std::wstring{}
+				: DocumentsFolder() + L"\\My Games\\Skyrim Special Edition\\Skyrim.ini";
+			if (ini.empty()) {
+				return std::string{ kEnglish };
+			}
+			const auto read = ::GetPrivateProfileStringW(L"General", L"sLanguage", L"",
+				value, static_cast<DWORD>(std::size(value)), ini.c_str());
+			std::string code;
+			for (DWORD n = 0; n < read; ++n) {
+				const wchar_t c = value[n];
+				code.push_back(c < 128 ? static_cast<char>(std::tolower(
+					static_cast<int>(c))) : static_cast<char>(c));
+			}
+			if (code == "english") {
+				return "en";
+			}
+			if (code == "chinese") {
+				return "zh";
+			}
+			return code;
+		}
+
+		// The Documents folder the game and SKSE keep their ini and logs in.
+
+		[[nodiscard]] std::string StoredChoice()
+		{
+			const auto documents = DocumentsPath();
+			if (!documents.empty()) {
+				const auto code = ReadDocumentsRecord(documents);
+				if (!code.empty()) {
+					return code;
+				}
+			}
+			return SavedChoice();
+		}
+
 		bool Once()
 		{
 			static const bool once = [] {
 				Fallback().store(Load(kEnglish));
 
-				const auto code = SavedChoice();
+				// An explicit choice wins: the menu's record first, then the ini entry.
+				// With neither, the menus follow Skyrim's own language when a
+				// dictionary for it is installed.
+				std::string code = StoredChoice();
+				if (code.empty()) {
+					code = SkyrimLanguageCode();
+				}
 				if (code != kEnglish) {
 					const auto dictionary = Load(code);
 					if (dictionary && !dictionary->empty()) {

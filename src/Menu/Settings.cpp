@@ -2016,6 +2016,7 @@ namespace SD::Menu
 				}
 				EndRows();
 			}
+			Note(L10n::Get("about.language.help"));
 
 			if (const auto problem = L10n::LastSaveProblem()) {
 				Warning(L10n::Fmt("about.saveFailed", problem).c_str());

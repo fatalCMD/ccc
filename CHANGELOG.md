@@ -10,9 +10,14 @@ New:
   other language; `zh.json` (Simplified Chinese) ships alongside it. A
   **Language** dropdown on the About page lists every dictionary in the
   folder — each names itself in its own `$name` entry — and remembers the
-  choice in `[Interface] sLanguage` of `SD_user.ini`. A key missing from a
+  choice in a record beside the mod's log (Documents, which no mod
+  manager virtualizes) and mirrors it into `[Interface] sLanguage` of `SD_user.ini`. A key missing from a
   translation falls back to English, so a language is just another file and
-  text fixes never need a rebuild. Pages re-read every string on the next
+  text fixes never need a rebuild. With no choice
+  made, the menus follow the language Skyrim itself runs in, when a
+  dictionary for it exists. Translations are shared as their own mods
+  (SKSE/Plugins/SceneDirector/Languages/<code>.json); How To Translate.txt
+  in the shipped folder is the guide. Pages re-read every string on the next
   frame; the framework sidebar is built once at launch and follows the
   language the game was started with. Log lines and ini keys stay in English.
   Chinese glyphs need `[Fonts] EnableChinese=true`

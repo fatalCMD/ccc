@@ -30,7 +30,7 @@ New-Item -ItemType Directory -Force -Path "$binary/SKSE/Plugins", $source | Out-
 Copy-Item -LiteralPath $dll.FullName, "$root/config/SD.ini" -Destination "$binary/SKSE/Plugins"
 # UI dictionaries ship as data: a language or a text fix is a file, not a build.
 New-Item -ItemType Directory -Force -Path "$binary/SKSE/Plugins/SceneDirector/Languages" | Out-Null
-Copy-Item -Path "$root/config/Languages/*.json" -Destination "$binary/SKSE/Plugins/SceneDirector/Languages"
+Copy-Item -Path $root/config/Languages/* -Destination $binary/SKSE/Plugins/SceneDirector/Languages
 foreach ($doc in @('README.md','USAGE.md','LICENSE','EXCEPTIONS.md','LICENSING.md','THIRD-PARTY-NOTICES.md','BUILDING.md','CHANGELOG.md')) {
     Copy-Item -LiteralPath "$root/$doc" -Destination $binary
     Copy-Item -LiteralPath "$root/$doc" -Destination $source

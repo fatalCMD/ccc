@@ -2,6 +2,7 @@
     "$name": "English",
     "about.by": "by hashhbbrown",
     "about.language": "Language",
+    "about.language.help": "Translations are files in SKSE/Plugins/SceneDirector/Languages, made by other players - see How To Translate.txt there. With no choice made, the menus follow Skyrim's own language when a dictionary for it exists.",
     "about.p1": "Skyrim points one camera at a conversation and leaves it there. Whoever is speaking, whatever they are saying, however long it goes on - the shot never changes. You are not in the scene, you are standing next to it.",
     "about.p2": "Every dialogue camera mod before this one describes the camera as an offset from the player. An offset can orbit you, raise you, tighten on you - but it can never stand behind the person you are talking to. That single limitation is why no Skyrim mod has ever cut to a reverse shot.",
     "about.p3": "This one solves for a position in the world instead, using where both people actually are. Once the camera is free of you it can do what a film crew does: shoot over your shoulder, cut to theirs, hold the two of you while you read your options, creep closer when a line is delivered with weight. A conversation that is cut, rather than merely watched.",
