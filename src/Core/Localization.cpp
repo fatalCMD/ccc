@@ -227,73 +227,41 @@ namespace SD::Localization
 			return out;
 		}
 
-		// The primary record lives beside SceneDirector.log: Documents is
-		// outside a mod manager's virtual file system, where Data writes can be
-		// held in a shadow copy that never reaches the disk.
-		[[nodiscard]] std::wstring DocumentsPath()
-		{
-			wchar_t* documents = nullptr;
-			if (FAILED(::SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &documents))) {
-				return {};
-			}
-			std::wstring path = documents;
-			::CoTaskMemFree(documents);
-			path += L"\\My Games\\Skyrim Special Edition\\SKSE\\SceneDirector.language";
-			return path;
-		}
-
-		// Reads the choice back from the Documents record, trimming the newline.
-		[[nodiscard]] std::string ReadDocumentsRecord(const std::wstring& a_path)
-		{
-			std::ifstream file{ a_path.c_str(), std::ios::binary };
-			std::string code{ std::istreambuf_iterator<char>{file},
-				std::istreambuf_iterator<char>{} };
-			while (!code.empty() && (code.back() == '\n' || code.back() == '\r' ||
-				code.back() == ' ')) {
-				code.pop_back();
-			}
-			return code;
-		}
-
 	void SaveChoice(std::string_view a_code)
 	{
-		std::string problem;
-
-		// Primary record: Documents, which no mod manager virtualizes.
-		const auto documents = DocumentsPath();
-		if (documents.empty()) {
-			problem = "the Documents folder could not be located.";
-		} else {
-			std::ofstream file{ documents.c_str(), std::ios::binary | std::ios::trunc };
-			if (!file.is_open()) {
-				problem = "could not open the record in Documents.";
-			} else {
-				file << a_code << "\n";
-				file.close();
-
-				// Verify it landed; never trust the write alone.
-				if (ReadDocumentsRecord(documents) != std::string{ a_code }) {
-					problem = "the record in Documents did not persist.";
-				}
-			}
-		}
-
-		// Secondary record: the settings folder, best effort only. A mod
-		// manager can hold this write in a shadow copy, which is fine now that
-		// the Documents record is authoritative.
+		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
 		std::wstring wide;
 		for (const char c : a_code) {
 			wide.push_back(static_cast<wchar_t>(c));
 		}
-		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
-		if (::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
+		// Verify the write actually landed. Under a mod manager's virtual file
+		// system the write can claim success and still never reach the disk,
+		// which would silently revert the language on the next launch. The
+		// warning on the About page says so instead of failing quietly.
+		std::string problem;
+		if (!::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
+			problem = "SD_user.ini rejected the write (error " +
+				std::to_string(::GetLastError()) + ").";
+		} else {
+			// Flush the profile cache; Windows buffers these writes.
 			::WritePrivateProfileStringW(nullptr, nullptr, nullptr, path.c_str());
+			wchar_t readBack[16]{};
+			const auto got = ::GetPrivateProfileStringW(kSection, kKey, L"", readBack,
+				static_cast<DWORD>(std::size(readBack)), path.c_str());
+			std::string cameBack;
+			for (DWORD n = 0; n < got; ++n) {
+				cameBack.push_back(static_cast<char>(readBack[n]));
+			}
+			if (cameBack != std::string{ a_code }) {
+				problem = "SD_user.ini accepted the write but it did not persist (read "
+					"back \"" + cameBack + "\"). A mod manager's virtual file system "
+					"may be holding the file.";
+			}
 		}
-
 		if (problem.empty()) {
 			Trace("Interface language choice saved.");
 		} else {
-			Trace(problem + " Path: " + NarrowDiagnostic(documents));
+			Trace(problem + " Path: " + NarrowDiagnostic(path));
 		}
 		SetSaveProblem(problem);
 	}
@@ -342,20 +310,6 @@ namespace SD::Localization
 			return code;
 		}
 
-		// The Documents folder the game and SKSE keep their ini and logs in.
-
-		[[nodiscard]] std::string StoredChoice()
-		{
-			const auto documents = DocumentsPath();
-			if (!documents.empty()) {
-				const auto code = ReadDocumentsRecord(documents);
-				if (!code.empty()) {
-					return code;
-				}
-			}
-			return SavedChoice();
-		}
-
 		bool Once()
 		{
 			static const bool once = [] {
@@ -364,7 +318,7 @@ namespace SD::Localization
 				// An explicit choice wins: the menu's record first, then the ini entry.
 				// With neither, the menus follow Skyrim's own language when a
 				// dictionary for it is installed.
-				std::string code = StoredChoice();
+				std::string code = SavedChoice();
 				if (code.empty()) {
 					code = SkyrimLanguageCode();
 				}
