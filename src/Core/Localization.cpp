@@ -194,20 +194,76 @@ namespace SD::Localization
 			return code;
 		}
 
-		void SaveChoice(std::string_view a_code)
+		std::mutex& SaveProblemMutex()
 		{
-			const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
-			std::wstring wide;
-			for (const char c : a_code) {
-				wide.push_back(static_cast<wchar_t>(c));
+			static std::mutex mutex;
+			return mutex;
+		}
+
+		std::string& SaveProblemSlot()
+		{
+			static std::string problem;
+			return problem;
+		}
+
+		void SetSaveProblem(std::string_view a_problem)
+		{
+			std::scoped_lock lock{ SaveProblemMutex() };
+			SaveProblemSlot() = std::string{ a_problem };
+		}
+
+		// Wide to ASCII for diagnostics; paths and codes are ASCII in practice, and
+		// anything else becomes a placeholder rather than mojibake.
+		[[nodiscard]] std::string NarrowDiagnostic(const std::wstring& a_text)
+		{
+			std::string out;
+			out.reserve(a_text.size());
+			for (const wchar_t c : a_text) {
+				out.push_back(c < 128 ? static_cast<char>(c) : '?');
 			}
-			if (!::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
-				Trace("Could not write [Interface] sLanguage=" + std::string{ a_code } + " to " + std::filesystem::path(path).filename().string() + " (error " + std::to_string(::GetLastError()) + ").");
-				return;
-			}
+			return out;
+		}
+
+	void SaveChoice(std::string_view a_code)
+	{
+		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
+		std::wstring wide;
+		for (const char c : a_code) {
+			wide.push_back(static_cast<wchar_t>(c));
+		}
+
+		// Verify the write actually landed. Under a mod manager's virtual file
+		// system the write can claim success and still never reach the disk,
+		// which would silently revert the language on the next launch.
+		std::string problem;
+		if (!::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
+			problem = "SD_user.ini rejected the write (error " +
+				std::to_string(::GetLastError()) + ").";
+		} else {
 			// Flush the profile cache; Windows buffers these writes.
 			::WritePrivateProfileStringW(nullptr, nullptr, nullptr, path.c_str());
+
+			wchar_t readBack[16]{};
+			const auto got = ::GetPrivateProfileStringW(kSection, kKey, L"", readBack,
+				static_cast<DWORD>(std::size(readBack)), path.c_str());
+			std::string cameBack;
+			for (DWORD n = 0; n < got; ++n) {
+				cameBack.push_back(static_cast<char>(readBack[n]));
+			}
+			if (cameBack != std::string{ a_code }) {
+				problem = "SD_user.ini accepted the write but it did not persist (read "
+					"back \"" + cameBack + "\"). A mod manager's virtual file system "
+					"may be holding the file.";
+			}
 		}
+
+		if (problem.empty()) {
+			Trace("Interface language choice saved to SD_user.ini.");
+		} else {
+			Trace(problem + " Path: " + NarrowDiagnostic(path));
+		}
+		SetSaveProblem(problem);
+	}
 
 		// One-time startup: English as the fallback, then the saved choice if its
 		// dictionary is present. Nothing is written here; a missing file just falls
@@ -382,5 +438,15 @@ namespace SD::Localization
 			out.push_back(a_pattern[i]);
 		}
 		return out;
+	}
+
+	// Diagnostics for the last language-save attempt: nullptr when the choice
+	// persisted, otherwise a one-line explanation for the About page.
+	const char* LastSaveProblem()
+	{
+		static thread_local std::string snapshot;
+		std::scoped_lock lock{ SaveProblemMutex() };
+		snapshot = SaveProblemSlot();
+		return snapshot.empty() ? nullptr : snapshot.c_str();
 	}
 }

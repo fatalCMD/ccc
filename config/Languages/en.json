@@ -7,6 +7,7 @@
     "about.p3": "This one solves for a position in the world instead, using where both people actually are. Once the camera is free of you it can do what a film crew does: shoot over your shoulder, cut to theirs, hold the two of you while you read your options, creep closer when a line is delivered with weight. A conversation that is cut, rather than merely watched.",
     "about.reset": "Reset",
     "about.resetNote": "Does not touch the Shots page. Use a preset for that.",
+    "about.saveFailed": "Could not save the language choice - {0} The selection stays for this session; the next launch returns to the saved language.",
     "about.settingsNote": "Settings are written to SKSE/Plugins/SD_user.ini and applied immediately. Updates replace SD.ini but never that file.",
     "about.slidersNote": "Sliders persist when released, not while dragging.",
     "about.stagingActive": "Staging: active",

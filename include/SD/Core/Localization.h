@@ -76,4 +76,10 @@ namespace SD::Localization
 		(args.push_back(ToArg(std::forward<Args>(a_args))), ...);
 		return ReplacePlaceholders(Get(a_key), args);
 	}
+
+	// Diagnostics for the last language-save attempt: nullptr when the choice
+	// persisted, otherwise a one-line explanation (shown on the About page).
+	// A save can fail quietly under a mod manager's virtual file system, which
+	// would otherwise silently revert the language on the next launch.
+	[[nodiscard]] const char* LastSaveProblem();
 }

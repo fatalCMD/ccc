@@ -2017,6 +2017,10 @@ namespace SD::Menu
 				EndRows();
 			}
 
+			if (const auto problem = L10n::LastSaveProblem()) {
+				Warning(L10n::Fmt("about.saveFailed", problem).c_str());
+			}
+
 			Im::SeparatorText(L10n::Get("about.reset"));
 
 			Icon(kIconReset, kBlue);
