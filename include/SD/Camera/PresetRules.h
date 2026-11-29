@@ -7,6 +7,8 @@
 #include <cstdio>
 #include "SD/Core/Localization.h"
 namespace L10n = SD::Localization;
+using SD::Localization::Tr;
+using SD::Localization::Fmt;
 #include <functional>
 #include <optional>
 #include <string>
@@ -598,10 +600,10 @@ namespace SD::Camera::PresetRules
 						entry = std::move(name);
 					}
 				} else if (!a_prefix.empty()) {
-					entry = L10n::Get(std::string(a_prefix) + entry, entry);
+					entry = L10n::Tr(entry);
 				}
 				body += (i == 0 ? std::string{} :
-				                           std::string{ L10n::Get("rules.orJoin") }) +
+				                           std::string{ L10n::Tr(" or ") }) +
 				        entry;
 			}
 			parts.push_back(std::move(body));
@@ -609,7 +611,7 @@ namespace SD::Camera::PresetRules
 
 		if (a_rules.inside) {
 			parts.emplace_back(
-				L10n::Get(*a_rules.inside ? "rules.indoors" : "rules.outdoors"));
+				L10n::Tr(*a_rules.inside ? "indoors" : "outdoors"));
 		}
 		list(a_rules.location, true, "rules.place.");
 		if (!a_rules.time.empty()) {
@@ -626,19 +628,18 @@ namespace SD::Camera::PresetRules
 		list(a_rules.faction, true, "");
 		list(a_rules.keyword, false, "");
 		if (a_rules.overheard) {
-			parts.emplace_back(L10n::Get(
-				*a_rules.overheard ? "rules.overheard" : "rules.yourConversations"));
+			parts.emplace_back(L10n::Tr(*a_rules.overheard ? "overheard" : "your conversations"));
 		}
 		if (a_rules.chance) {
-			parts.push_back(L10n::Fmt("rules.chance", *a_rules.chance));
+			parts.push_back(L10n::Fmt("{0}% of the time", *a_rules.chance));
 		}
 
 		std::string out;
 		for (std::size_t i = 0; i < parts.size(); ++i) {
 			out += (i == 0 ? std::string{} :
-			                           std::string{ L10n::Get("rules.listJoin") }) +
+			                           std::string{ L10n::Tr(", ") }) +
 			       parts[i];
 		}
-		return out.empty() ? std::string{ L10n::Get("rules.always") } : out;
+		return out.empty() ? std::string{ L10n::Tr("always") } : out;
 	}
 	}

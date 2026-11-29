@@ -10,6 +10,8 @@
 #include "SD/Core/Localization.h"
 
 namespace L10n = SD::Localization;
+using SD::Localization::Tr;
+using SD::Localization::Fmt;
 #include "SD/Scene/Interface.h"
 #include "SD/Scene/KeyLight.h"
 #include "SD/Scene/LightRig.h"
@@ -314,7 +316,7 @@ namespace SD::Menu
 
 			float seconds = static_cast<float>(a_hundredths) / 100.0f;
 			Im::SliderFloat(id, &seconds, static_cast<float>(a_min) / 100.0f,
-				static_cast<float>(a_max) / 100.0f, L10n::Get("fmt.seconds"),
+				static_cast<float>(a_max) / 100.0f, Tr("%.2f s"),
 				ImGuiMCP::ImGuiSliderFlags_AlwaysClamp);
 
 			const bool released = Im::IsItemDeactivatedAfterEdit();
@@ -433,17 +435,17 @@ namespace SD::Menu
 			auto dials = Camera::Director::GetTunables();
 			bool changed = false;
 
-			PageHeader(kIconCamera, L10n::Get("page.camera"));
+			PageHeader(kIconCamera, Tr("CAMERA"));
 
 			if (BeginRows("cameraTop")) {
-				changed |= ToggleRow(L10n::Get("camera.directTheCamera"), dials.enabled,
+				changed |= ToggleRow(Tr("Direct the Camera"), dials.enabled,
 					"Direction", "bEnabled");
 
 				// Read from the ini rather than Tunables; only Open() uses it.
 				bool restoreFirst = Config::Bool("Direction", "bRestoreFirstPerson", true);
-				static_cast<void>(ToggleRow(L10n::Get("camera.returnToFirstPerson"), restoreFirst,
+				static_cast<void>(ToggleRow(Tr("Return to First Person Afterwards"), restoreFirst,
 					"Direction", "bRestoreFirstPerson",
-					L10n::Get("camera.returnToFirstPerson.help")));
+					Tr("Only if this mod was the thing that took you out of it. A conversation you started in third person leaves you in third person either way.")));
 
 				EndRows();
 			}
@@ -454,11 +456,11 @@ namespace SD::Menu
 			//
 			// The first of two independent cut modes. The group's first row is its on/off
 			// switch.
-			if (Group(kIconLine, L10n::Get("camera.group.perLine"), "cutLines")) {
+			if (Group(kIconLine, Tr("Per Line Angle Change"), "cutLines")) {
 				Im::Indent();
 
 				if (BeginRows("cutLinesGrid")) {
-					changed |= ToggleRow(L10n::Get("camera.changeAnglePerLine"), dials.perLineAngleChange,
+					changed |= ToggleRow(Tr("Change Angle Per Line"), dials.perLineAngleChange,
 						"Direction", "bPerLineAngleChange");
 					EndRows();
 				}
@@ -466,105 +468,105 @@ namespace SD::Menu
 				Im::BeginDisabled(!dials.perLineAngleChange);
 
 				if (BeginRows("cutLinesDials")) {
-					changed |= SliderRow(L10n::Get("camera.minimumLines"), dials.cutEveryMin, 1, 20,
+					changed |= SliderRow(Tr("Minimum Lines"), dials.cutEveryMin, 1, 20,
 						"Direction", "iCutEveryMin", "%d");
-					changed |= SliderRow(L10n::Get("camera.maximumLines"), dials.cutEveryMax, 1, 20,
+					changed |= SliderRow(Tr("Maximum Lines"), dials.cutEveryMax, 1, 20,
 						"Direction", "iCutEveryMax", "%d");
-					changed |= ToggleRow(L10n::Get("camera.ignoreShortLines"), dials.holdOnShortLines,
+					changed |= ToggleRow(Tr("Ignore Short Lines"), dials.holdOnShortLines,
 						"Direction", "bHoldOnShortLines");
 					EndRows();
 				}
 
 				Im::BeginDisabled(!dials.holdOnShortLines);
 				if (BeginRows("cutLinesShort")) {
-					changed |= SliderRow(L10n::Get("camera.shortLineLength"), dials.shortLineWords, 2, 20,
-						"Direction", "iShortLineWords", L10n::Get("fmt.words"));
+					changed |= SliderRow(Tr("Short Line Length"), dials.shortLineWords, 2, 20,
+						"Direction", "iShortLineWords", Tr("%d words"));
 					EndRows();
 				}
 				Im::EndDisabled();
 
-				Note(L10n::Get("camera.perLine.note"));
+				Note(Tr("The camera keeps an angle until it has heard this many lines, re-rolled between the two so the rhythm is not countable. The count starts again with every reply."));
 
 				Im::EndDisabled();
 				Im::Unindent();
 			}
 
 			// ---- Reaction Shots ----------------------------------------------------
-			if (Group(kIconFaces, L10n::Get("camera.group.reactions"), "cutReactions")) {
+			if (Group(kIconFaces, Tr("Reaction Shots"), "cutReactions")) {
 				Im::Indent();
 
 				if (BeginRows("cutReactionsGrid")) {
-					changed |= ToggleRow(L10n::Get("camera.showYouListening"), dials.reactionShots,
+					changed |= ToggleRow(Tr("Show You Listening"), dials.reactionShots,
 						"Direction", "bReactionShots",
-						L10n::Get("camera.showYouListening.help"));
+						Tr("Occasionally shows one of their lines on you, then cuts back. Skips short lines and full-intensity lines."));
 					EndRows();
 				}
 
 				Im::BeginDisabled(!dials.reactionShots);
 				if (BeginRows("cutReactionsDials")) {
-					changed |= SliderRow(L10n::Get("camera.linesBeforeReaction"), dials.reactionEvery, 1, 10,
-						"Direction", "iReactionEvery", L10n::Get("fmt.lines"));
-					changed |= SliderRow(L10n::Get("camera.reactionChance"), dials.reactionChance, 0, 100,
+					changed |= SliderRow(Tr("Lines Before A Reaction"), dials.reactionEvery, 1, 10,
+						"Direction", "iReactionEvery", Tr("%d lines"));
+					changed |= SliderRow(Tr("Reaction Chance"), dials.reactionChance, 0, 100,
 						"Direction", "iReactionChance", "%d%%");
 					EndRows();
 				}
-				Note(L10n::Get("camera.reactions.note"));
+				Note(Tr("After this many of their lines, the chance is rolled. On a hit, their next line plays on you. The count and the roll start again with every reply."));
 				Im::EndDisabled();
 
 				Im::Unindent();
 			}
 
 			// ---- Persuasion --------------------------------------------------------
-			if (Group(kIconLine, L10n::Get("camera.group.persuasion"), "cutPersuasion", false)) {
+			if (Group(kIconLine, Tr("Persuasion"), "cutPersuasion", false)) {
 				Im::Indent();
 				if (BeginRows("cutPersuasionGrid")) {
-					changed |= ToggleRow(L10n::Get("camera.holdOnTheirAnswer"), dials.persuasionBeat,
+					changed |= ToggleRow(Tr("Hold On Their Answer"), dials.persuasionBeat,
 						"Direction", "bPersuasionBeat",
-						L10n::Get("camera.holdOnTheirAnswer.help"));
+						Tr("When you persuade, intimidate or bribe, their answer gets a close-up of them, held for the whole reply while the camera pushes in slowly."));
 					EndRows();
 				}
 				Im::Unindent();
 			}
 
 			// ---- Other People's Conversations --------------------------------------
-			if (Group(kIconShots, L10n::Get("camera.group.otherConversations"), "cutScenes", false)) {
+			if (Group(kIconShots, Tr("Other People's Conversations"), "cutScenes", false)) {
 				Im::Indent();
 				if (BeginRows("cutScenesGrid")) {
-					changed |= ToggleRow(L10n::Get("camera.filmWhenYouStandStill"), dials.sceneAuto,
+					changed |= ToggleRow(Tr("Film When You Stand Still"), dials.sceneAuto,
 						"Direction", "bFilmScenesAuto",
-						L10n::Get("camera.filmWhenYouStandStill.help"));
-					changed |= ToggleRow(L10n::Get("camera.showWhenThereIsOneToWatch"), dials.watchSign,
+						Tr("Two NPCs talking to each other in front of you are filmed like a conversation of your own once you have stood still nearby for a moment. Moving hands the camera back."));
+					changed |= ToggleRow(Tr("Show When There Is One To Watch"), dials.watchSign,
 						"Direction", "bWatchSign",
-						L10n::Get("camera.showWhenThereIsOneToWatch.help"));
-					changed |= ToggleRow(L10n::Get("camera.fitStillShotsToTheirMovement"), dials.fitShotsToMovement,
+						Tr("With Film When You Stand Still on, a camera in a ring appears over your head (or at the crosshair in first person) while two people nearby are talking. The ring fills as you stand still, and filming starts when it closes."));
+					changed |= ToggleRow(Tr("Fit Still Shots To Their Movement"), dials.fitShotsToMovement,
 						"Direction", "bFitShotsToMovement",
-						L10n::Get("camera.fitStillShotsToTheirMovement.help"));
-					changed |= ToggleRow(L10n::Get("camera.bothOfThemInOneShot"), dials.twoShotHold,
+						Tr("The camera never follows anyone. Each shot stands as close as it can while everywhere they're about to move stays in frame: a few steps keep it near, a walk across the room takes it back or round to a better angle. Their next move is read from the scene before they take a step."));
+					changed |= ToggleRow(Tr("Both Of Them In One Shot"), dials.twoShotHold,
 						"Direction", "bTogetherShot",
-						L10n::Get("camera.bothOfThemInOneShot.help"));
+						Tr("Two people standing together sometimes get one shot of both of them, held for a couple of lines while they talk instead of cutting to each speaker. Uses Both Of You and Both Of You (Side On) from the Shots page, whichever are on."));
 					EndRows();
 				}
 				Im::BeginDisabled(!dials.sceneAuto);
 				if (BeginRows("cutScenesDials")) {
-					changed |= SliderRow(L10n::Get("camera.within"), dials.sceneRange, 150, 2000,
-						"Direction", "iSceneRange", L10n::Get("fmt.units"));
-					changed |= SecondsRow(L10n::Get("camera.standStillFor"), dials.sceneWait, 0, 600,
+					changed |= SliderRow(Tr("Within"), dials.sceneRange, 150, 2000,
+						"Direction", "iSceneRange", Tr("%d units"));
+					changed |= SecondsRow(Tr("Stand Still For"), dials.sceneWait, 0, 600,
 						"Direction", "iSceneWait");
 					EndRows();
 				}
 				Im::EndDisabled();
 				Im::BeginDisabled(!dials.twoShotHold);
 				if (BeginRows("cutScenesTwoShot")) {
-					changed |= SliderRow(L10n::Get("camera.oneShotChance"), dials.twoShotChance, 0, 100,
+					changed |= SliderRow(Tr("One Shot Chance"), dials.twoShotChance, 0, 100,
 						"Direction", "iTogetherChance", "%d%%");
-					changed |= SliderRow(L10n::Get("camera.holdForUpTo"), dials.twoShotLines, 2, 6,
-						"Direction", "iTogetherLines", L10n::Get("fmt.lines"));
-					changed |= SliderRow(L10n::Get("camera.togetherWithin"), dials.twoShotReach, 80, 400,
-						"Direction", "iTogetherReach", L10n::Get("fmt.units"));
+					changed |= SliderRow(Tr("Hold For Up To"), dials.twoShotLines, 2, 6,
+						"Direction", "iTogetherLines", Tr("%d lines"));
+					changed |= SliderRow(Tr("Together Within"), dials.twoShotReach, 80, 400,
+						"Direction", "iTogetherReach", Tr("%d units"));
 					EndRows();
 				}
 				Im::EndDisabled();
-				Note(L10n::Get("camera.otherConversations.note"));
+				Note(Tr("The Film Their Conversation key on the Keys page works with this off."));
 				Im::Unindent();
 			}
 
@@ -573,13 +575,13 @@ namespace SD::Menu
 			// The second cut mode, independent of the first. Off on both sides by default.
 			const bool anyTimer = dials.timedCutsWhileSpeaking || dials.timedCutsWhileChoosing;
 
-			if (Group(kIconTimer, L10n::Get("camera.group.timedAngleChange"), "cutTimed")) {
+			if (Group(kIconTimer, Tr("Timed Angle Change"), "cutTimed")) {
 				Im::Indent();
 
 				if (BeginRows("cutTimedToggles")) {
-					changed |= ToggleRow(L10n::Get("camera.timerWhileTalking"), dials.timedCutsWhileSpeaking,
+					changed |= ToggleRow(Tr("Timer While Talking"), dials.timedCutsWhileSpeaking,
 						"Direction", "bTimedCutsWhileSpeaking");
-					changed |= ToggleRow(L10n::Get("camera.timerWhileChoosing"), dials.timedCutsWhileChoosing,
+					changed |= ToggleRow(Tr("Timer While Choosing"), dials.timedCutsWhileChoosing,
 						"Direction", "bTimedCutsWhileChoosing");
 					EndRows();
 				}
@@ -587,14 +589,14 @@ namespace SD::Menu
 				// Disabled when neither timer is on, since the duration would do nothing.
 				Im::BeginDisabled(!anyTimer);
 				if (BeginRows("cutTimedDials")) {
-					changed |= SecondsRow(L10n::Get("camera.changeAfter"), dials.maxShotTime, 100, 2000,
+					changed |= SecondsRow(Tr("Change After"), dials.maxShotTime, 100, 2000,
 						"Direction", "iMaxShotTime");
 					EndRows();
 				}
 				Im::EndDisabled();
 
 				if (!anyTimer) {
-					Note(L10n::Get("camera.timedAngleChange.note"));
+					Note(Tr("Both timers are off, so angles change on lines alone."));
 				}
 
 				Im::Unindent();
@@ -604,35 +606,35 @@ namespace SD::Menu
 			//
 			// Safety floors rather than a cut mode, so they're a separate group: they gate
 			// every cut, including the line-based ones.
-			if (Group(kIconHold, L10n::Get("camera.group.holds"), "cutHolds", false)) {
+			if (Group(kIconHold, Tr("Holds"), "cutHolds", false)) {
 				Im::Indent();
 				if (BeginRows("cutHoldsGrid")) {
-					changed |= SecondsRow(L10n::Get("camera.shortestHold"), dials.minShotTime, 30, 900,
+					changed |= SecondsRow(Tr("Shortest Hold"), dials.minShotTime, 30, 900,
 						"Direction", "iMinShotTime",
-						L10n::Get("camera.shortestHold.help"));
-					changed |= SecondsRow(L10n::Get("camera.shortestOnATurn"), dials.minTurnTime, 0, 200,
+						Tr("Minimum hold for normal cuts. Keep Subject Visible can recover sooner when the subject is obstructed."));
+					changed |= SecondsRow(Tr("Shortest On A Turn"), dials.minTurnTime, 0, 200,
 						"Direction", "iMinTurnTime",
-						L10n::Get("camera.shortestOnATurn.help"));
-					changed |= SecondsRow(L10n::Get("camera.stayOnYouAfterYouPick"), dials.playerBeat, 0, 300,
+						Tr("The floor when the conversation passes between the two of you, which is the one moment an angle is allowed to be cut short."));
+					changed |= SecondsRow(Tr("Stay On You After You Pick"), dials.playerBeat, 0, 300,
 						"Direction", "iPlayerBeat");
-					changed |= SecondsRow(L10n::Get("camera.stayOnYouAfterYouSpeak"), dials.playerVoiceHold, 0, 300,
+					changed |= SecondsRow(Tr("Stay On You After You Speak"), dials.playerVoiceHold, 0, 300,
 						"Direction", "iPlayerVoiceHold",
-						L10n::Get("camera.stayOnYouAfterYouSpeak.help"));
+						Tr("For voiced player lines: how long the camera stays on you after your line ends. 0 cuts immediately."));
 					EndRows();
 				}
 				Im::Unindent();
 			}
 
 			// ---- Framing -----------------------------------------------------------
-			if (Group(kIconCamera, L10n::Get("camera.group.framing"), "cutFraming", false)) {
+			if (Group(kIconCamera, Tr("Framing"), "cutFraming", false)) {
 				Im::Indent();
 				if (BeginRows("cutFramingGrid")) {
-					changed |= ToggleRow(L10n::Get("camera.cutToYouOnYourTurn"), dials.coverPlayerTurn,
+					changed |= ToggleRow(Tr("Cut To You On Your Turn"), dials.coverPlayerTurn,
 						"Direction", "bCoverPlayerTurn");
 
-					if (ToggleRow(L10n::Get("camera.keepSubjectVisible"), dials.protectSubject,
+					if (ToggleRow(Tr("Keep Subject Visible"), dials.protectSubject,
 						"Direction", "bKeepSubjectVisible",
-						L10n::Get("camera.keepSubjectVisible.help"))) {
+						Tr("Choose clear enabled shots and check the subject while the shot plays. Foreground objects matter only when they cover the face or touch the lens. Always checks actor obstructions. Enabling this turns off Ignore Obstructions Mid-Shot."))) {
 						changed = true;
 						if (dials.protectSubject) {
 							dials.holdPlacement = false;
@@ -641,22 +643,22 @@ namespace SD::Menu
 					}
 
 					Im::BeginDisabled(!dials.protectSubject);
-					changed |= ToggleRow(L10n::Get("camera.firstPersonFallback"), dials.firstPersonFallback,
+					changed |= ToggleRow(Tr("First-Person Fallback"), dials.firstPersonFallback,
 						"Direction", "bFirstPersonFallback",
-						L10n::Get("camera.firstPersonFallback.help"));
+						Tr("If no clear enabled shot is available, use first person while the conversation continues. Return after a cinematic view stays clear. Off can hold the current enabled shot even if obstructed. If it is disabled or unavailable, the normal game camera takes over."));
 					Im::EndDisabled();
 
 					Im::BeginDisabled(dials.protectSubject);
-					changed |= ToggleRow(L10n::Get("camera.avoidFramingBystanders"), dials.avoidCrowds,
+					changed |= ToggleRow(Tr("Avoid Framing Bystanders"), dials.avoidCrowds,
 						"Direction", "bAvoidCrowds",
-						L10n::Get("camera.avoidFramingBystanders.help"));
+						Tr("Angles with somebody standing across the sightline score lower, so the camera picks around a crowd. Keep Subject Visible always checks actors and takes over this setting while enabled."));
 					Im::EndDisabled();
 
 					// The 180-degree rule. True 180 depends on Never Cross, so it turns that on
 					// and locks it.
-					if (ToggleRow(L10n::Get("camera.true180Rule"), dials.true180,
+					if (ToggleRow(Tr("True 180 Rule"), dials.true180,
 						"Direction", "bTrue180",
-						L10n::Get("camera.true180Rule.help"))) {
+						Tr("Films you over one shoulder and them over the opposite one, so the camera stays on one side of the conversation. Also turns on Never Cross The Eyeline."))) {
 						changed = true;
 						if (dials.true180) {
 							dials.enforceLine = true;
@@ -665,18 +667,18 @@ namespace SD::Menu
 					}
 
 					Im::BeginDisabled(dials.true180);
-					changed |= ToggleRow(L10n::Get("camera.neverCrossTheEyeline"), dials.enforceLine,
+					changed |= ToggleRow(Tr("Never Cross The Eyeline"), dials.enforceLine,
 						"Direction", "bEnforceLine",
-						L10n::Get("camera.neverCrossTheEyeline.help"));
+						Tr("Stops the camera swinging an angle across the line between you while it looks for room. Reverse shots can still land on the far side; True 180 Rule fixes that."));
 					Im::EndDisabled();
 
-					changed |= ToggleRow(L10n::Get("camera.closeUpsFollowTheFace"), dials.followFace,
+					changed |= ToggleRow(Tr("Close-Ups Follow The Face"), dials.followFace,
 						"Direction", "bFollowFace",
-						L10n::Get("camera.closeUpsFollowTheFace.help"));
+						Tr("Close-ups stay anchored to the person but frame the face their head is actually carrying: lower and further forward when they lean over something, and from the side the face is turned toward. Decided when the shot cuts, so it never swings mid-shot."));
 
-					if (ToggleRow(L10n::Get("camera.ignoreObstructionsMidShot"), dials.holdPlacement,
+					if (ToggleRow(Tr("Ignore Obstructions Mid-Shot"), dials.holdPlacement,
 						"Direction", "bHoldPlacement",
-						L10n::Get("camera.ignoreObstructionsMidShot.help"))) {
+						Tr("Check for walls and bodies when the angle is chosen, then stop. The camera holds still while a cart or a passer-by crosses frame, instead of easing in and back out. It also stops getting out of the way, so a conversation that walks somewhere can clip. Enabling this turns off Keep Subject Visible."))) {
 						changed = true;
 						if (dials.holdPlacement) {
 							dials.protectSubject = false;
@@ -686,7 +688,7 @@ namespace SD::Menu
 					EndRows();
 				}
 				if (dials.protectSubject) {
-					Note(L10n::Get("camera.keepSubjectVisible.note"));
+					Note(Tr("Subject protection includes actor checks. Objects beside the face can stay in the foreground."));
 				}
 				Im::Unindent();
 			}
@@ -707,15 +709,15 @@ namespace SD::Menu
 			auto dials = Camera::Director::GetTunables();
 			bool changed = false;
 
-			PageHeader(kIconScreen, L10n::Get("page.screen"));
+			PageHeader(kIconScreen, Tr("SCREEN"));
 
-			if (Group(kIconScreen, L10n::Get("screen.group.blackBars"), "screenBars")) {
+			if (Group(kIconScreen, Tr("Black Bars"), "screenBars")) {
 				Im::Indent();
 				if (BeginRows("screenBarsGrid")) {
 					// Before the switch existed, "no bars" meant dragging the height to zero.
 					// Turning the switch on from a zero height gives it a default height; a height
 					// someone set deliberately is never overwritten.
-					if (ToggleRow(L10n::Get("screen.blackBars"), dials.letterbox,
+					if (ToggleRow(Tr("Black Bars"), dials.letterbox,
 							"Direction", "bLetterbox")) {
 						changed = true;
 
@@ -732,11 +734,11 @@ namespace SD::Menu
 					}
 
 					Im::BeginDisabled(!dials.letterbox);
-					changed |= PercentRow(L10n::Get("screen.barHeight"), dials.letterboxHeight, 30,
+					changed |= PercentRow(Tr("Bar Height"), dials.letterboxHeight, 30,
 						"Direction", "iLetterboxHeight");
-					changed |= ToggleRow(L10n::Get("screen.subtitlesInTheBlackBar"), dials.subtitlesInBar,
+					changed |= ToggleRow(Tr("Subtitles In The Black Bar"), dials.subtitlesInBar,
 						"Direction", "bSubtitlesInBar",
-						L10n::Get("screen.subtitlesInTheBlackBar.help"));
+						Tr("The line being spoken sits centred in the bottom bar and follows it. With no bar, or one too thin for the lines, it goes back over the picture."));
 					Im::EndDisabled();
 
 					EndRows();
@@ -744,43 +746,43 @@ namespace SD::Menu
 				Im::Unindent();
 			}
 
-			if (Group(kIconLine, L10n::Get("screen.group.dialogue"), "screenDialogue")) {
+			if (Group(kIconLine, Tr("Dialogue"), "screenDialogue")) {
 				Im::Indent();
 
 				if (BeginRows("screenDialogueGrid")) {
-					changed |= ToggleRow(L10n::Get("screen.fadeOutDialogue"), dials.fadeTopicList,
+					changed |= ToggleRow(Tr("Fade Out Dialogue"), dials.fadeTopicList,
 						"Direction", "bFadeTopicList");
-					changed |= ToggleRow(L10n::Get("screen.hideNpcName"), dials.hideSpeakerName,
+					changed |= ToggleRow(Tr("Hide NPC Name"), dials.hideSpeakerName,
 						"Direction", "bHideSpeakerName");
 					EndRows();
 				}
 
 				Im::BeginDisabled(!dials.fadeTopicList);
 				if (BeginRows("screenFadeGrid")) {
-					changed |= ToggleRow(L10n::Get("screen.fadeAfterPcLine"), dials.fadeAfterPlayerLine,
+					changed |= ToggleRow(Tr("Fade After PC Line"), dials.fadeAfterPlayerLine,
 						"Direction", "bFadeAfterPlayerLine",
-						L10n::Get("screen.fadeAfterPcLine.help"));
-					changed |= SecondsRow(L10n::Get("screen.fadeDelay"), dials.choiceFadeDelay, 0, 600,
+						Tr("Holds your options on screen for as long as your own voiced line is playing, then starts the delay. Needs a player-voice mod to do anything; without one your line is instant and the fade begins at the click either way."));
+					changed |= SecondsRow(Tr("Fade Delay"), dials.choiceFadeDelay, 0, 600,
 						"Direction", "iChoiceFadeDelay");
-					changed |= SecondsRow(L10n::Get("screen.fadeTime"), dials.choiceFadeTime, 5, 200,
+					changed |= SecondsRow(Tr("Fade Time"), dials.choiceFadeTime, 5, 200,
 						"Direction", "iChoiceFadeTime");
 					EndRows();
 				}
 				Im::EndDisabled();
 
 				if (!dials.fadeTopicList) {
-					Note(L10n::Get("screen.dialogue.note"));
+					Note(Tr("Your options stay at full opacity for the whole conversation."));
 				}
 
 				Im::Unindent();
 			}
 
-			if (Group(kIconSound, L10n::Get("screen.group.sound"), "screenSound")) {
+			if (Group(kIconSound, Tr("Sound"), "screenSound")) {
 				Im::Indent();
 				if (BeginRows("screenSoundGrid")) {
-					changed |= ToggleRow(L10n::Get("screen.voicesUpClose"), dials.voicesUpClose,
-						L10n::Get("screen.group.sound"), "bVoicesUpClose",
-						L10n::Get("screen.voicesUpClose.help"));
+					changed |= ToggleRow(Tr("Voices Up Close"), dials.voicesUpClose,
+						Tr("Sound"), "bVoicesUpClose",
+						Tr("Everyone in the conversation is heard at full volume from the middle of the screen, however far away the camera is. Off, voices get quieter on wide shots and swap ears when the camera cuts to the other side."));
 					EndRows();
 				}
 				Im::Unindent();
@@ -797,28 +799,28 @@ namespace SD::Menu
 		{
 			const Compact compact;
 
-			PageHeader(kIconFaces, L10n::Get("page.faces"));
+			PageHeader(kIconFaces, Tr("FACES"));
 
-			if (Group(kIconFaces, L10n::Get("faces.group.expressions"), "faceExpressions")) {
+			if (Group(kIconFaces, Tr("Expressions"), "faceExpressions")) {
 				Im::Indent();
 				bool expressions = Scene::Performance::ExpressionsEnabled();
 				bool regional = Scene::RegionalFace::Enabled();
 				bool touched = false;
 				if (BeginRows("faceExpressionRows")) {
-					touched |= ToggleRow(L10n::Get("faces.responsiveExpressions"), expressions,
+					touched |= ToggleRow(Tr("Responsive Expressions"), expressions,
 						"Performance", "bExpressions");
 					Im::BeginDisabled(!expressions);
-					if (ToggleRow(L10n::Get("faces.eyeAndCheekDetail"), regional, "Performance", "bRegionalExpressions"))
+					if (ToggleRow(Tr("Eye & Cheek Detail"), regional, "Performance", "bRegionalExpressions"))
 						Scene::RegionalFace::SetEnabled(regional);
 					Im::EndDisabled();
 					EndRows();
 				}
 				if (touched) Scene::Performance::Configure(expressions, false);
-				Note(L10n::Get("faces.expressions.note"));
+				Note(Tr("Reactions follow dialogue intent and carry briefly between related lines. Eye & Cheek Detail adds regional movement on supported heads while preserving mouth lip sync."));
 				Im::Unindent();
 			}
 
-			if (Group(kIconFaces, L10n::Get("faces.group.mouth"), "faceVoice")) {
+			if (Group(kIconFaces, Tr("Mouth"), "faceVoice")) {
 				Im::Indent();
 
 				bool synth = Scene::LipSync::Enabled();
@@ -827,11 +829,11 @@ namespace SD::Menu
 				bool touched = false;
 
 				if (BeginRows("faceVoiceMouth")) {
-					touched |= ToggleRow(L10n::Get("faces.lipSyncFallback"), synth,
+					touched |= ToggleRow(Tr("Lip Sync Fallback"), synth,
 						"Performance", "bSynthLipSync");
 
 					Im::BeginDisabled(!synth);
-					touched |= SliderRow(L10n::Get("faces.mouthMovement"), mouth, 0, 100,
+					touched |= SliderRow(Tr("Mouth Movement"), mouth, 0, 100,
 						"Performance", "iLipSyncStrength", "%d%%");
 					Im::EndDisabled();
 					EndRows();
@@ -839,7 +841,7 @@ namespace SD::Menu
 
 				// Only shown while the option is on.
 				if (synth) {
-					Warning(L10n::Get("faces.lipSyncFallback.warning"));
+					Warning(Tr("For DBVO 1 or DBVO 2 only. Dragonborn ReVoiced is the better choice and drives your mouth itself â running both means two mods writing the same visemes."));
 					Im::Spacing();
 				}
 
@@ -850,20 +852,20 @@ namespace SD::Menu
 				Im::Unindent();
 			}
 
-			if (Group(kIconFaces, L10n::Get("faces.group.body"), "faceBody")) {
+			if (Group(kIconFaces, Tr("Body"), "faceBody")) {
 				Im::Indent();
 				auto dials = Camera::Director::GetTunables();
 				bool changed = false;
 				if (BeginRows("faceBodyRows")) {
-					changed |= ToggleRow(L10n::Get("faces.youTurnToFaceThem"), dials.turnToFace,
+					changed |= ToggleRow(Tr("You Turn To Face Them"), dials.turnToFace,
 						"Performance", "bTurnToFace",
-						L10n::Get("faces.youTurnToFaceThem.help"));
-					changed |= ToggleRow(L10n::Get("faces.yourGesturesStartWithYourLine"), dials.playerGestureCue,
+						Tr("When a conversation starts you turn to face whoever you're talking to, and again if they end up well off to one side. Not while seated, mounted or using furniture."));
+					changed |= ToggleRow(Tr("Your Gestures Start With Your Line"), dials.playerGestureCue,
 						"Performance", "bPlayerGestureCue",
-						L10n::Get("faces.yourGesturesStartWithYourLine.help"));
-					changed |= ToggleRow(L10n::Get("faces.theyStopWorkingToTalk"), dials.stopWorkToTalk,
+						Tr("Sends the PlayDBVOTopic event when your voiced line starts, so a DBVO player-gesture add-on gestures while you speak. Not sent while DBVO 1 is loaded; it sends its own."));
+					changed |= ToggleRow(Tr("They Stop Working To Talk"), dials.stopWorkToTalk,
 						"Performance", "bStopWorkToTalk",
-						L10n::Get("faces.theyStopWorkingToTalk.help"));
+						Tr("Somebody at a workbench, smelter, forge or tanning rack steps away from it 3 to 5 seconds after they start talking. Seats, beds and quest scenes are left alone."));
 					EndRows();
 				}
 				if (changed) {
@@ -872,7 +874,7 @@ namespace SD::Menu
 				Im::Unindent();
 			}
 
-			Note(L10n::Get("faces.note"));
+			Note(Tr("Brow and squint poses are part of each expression profile, not a separate speech effect. Strength is automatically capped and tuned for cinematic acting. Edit Expression.* sections in SD_user.ini to customize profiles. Mouth lip sync stays independent."));
 		}
 
 		// ---- Keys --------------------------------------------------------------
@@ -895,7 +897,7 @@ namespace SD::Menu
 			char button[96]{};
 			if (waiting) {
 				std::snprintf(button, sizeof(button), "%s###bind",
-					L10n::Get("common.pressAnyKey"));
+					Tr("Press any key..."));
 			} else {
 				std::snprintf(button, sizeof(button), "%.*s###bind",
 					static_cast<int>(name.size()), name.data());
@@ -915,14 +917,14 @@ namespace SD::Menu
 
 			if (code != 0 && !waiting) {
 				Im::SameLine();
-				if (Im::SmallButton(L10n::Get("common.clear"))) {
+				if (Im::SmallButton(Tr("weather|Clear"))) {
 					Core::Hotkeys::SetBinding(a_action, 0);
 				}
 			}
 
 			if (waiting) {
 				Im::SameLine();
-				Im::TextDisabled(L10n::Get("common.escCancels"));
+				Im::TextDisabled(Tr("Esc cancels"));
 			}
 
 			Im::PopID();
@@ -957,12 +959,12 @@ namespace SD::Menu
 			// Polled here rather than in the input sink, because binding writes the ini.
 			Core::Hotkeys::PollCapture();
 
-			PageHeader(kIconKeys, L10n::Get("page.keys"));
+			PageHeader(kIconKeys, Tr("KEYS"));
 
 			if (BeginRows("keyGrid")) {
-				KeyRow(L10n::Get("keys.nextAngle"), Action::kNextAngle);
-				KeyRow(L10n::Get("keys.whoToLookAt"), Action::kFraming);
-				KeyRow(L10n::Get("keys.filmTheirConversation"), Action::kFilmScene);
+				KeyRow(Tr("Next Angle"), Action::kNextAngle);
+				KeyRow(Tr("Who To Look At"), Action::kFraming);
+				KeyRow(Tr("Film Their Conversation"), Action::kFilmScene);
 				EndRows();
 			}
 
@@ -970,14 +972,14 @@ namespace SD::Menu
 			Im::Spacing();
 
 			if (!Camera::Director::Staging()) {
-				Note(L10n::Get("keys.notInAConversation"));
+				Note(Tr("Not in a conversation."));
 			} else if (Camera::Director::FilmingScene()) {
 				Icon(kIconCheck, kGreen);
-				Im::Text("%s", L10n::Fmt("keys.filmingTheirConversation").c_str());
+				Im::Text("%s", L10n::Fmt("Filming their conversation.").c_str());
 			} else {
 				const auto label = Camera::FramingLabel(Camera::Director::CurrentFraming());
 				Icon(kIconCheck, kGreen);
-				Im::Text("%s", L10n::Fmt("keys.lookingAt", label).c_str());
+				Im::Text("%s", L10n::Fmt("Looking at: {0}", label).c_str());
 			}
 		}
 
@@ -1062,7 +1064,7 @@ namespace SD::Menu
 		// "None" for the no-move entry; everything else uses the shot table's name.
 		[[nodiscard]] const char* EffectLabel(Camera::Move a_move)
 		{
-			return a_move == Camera::Move::kLocked ? L10n::Get("common.none") : Camera::MoveLabel(a_move).data();
+			return a_move == Camera::Move::kLocked ? Tr("None") : Camera::MoveLabel(a_move).data();
 		}
 
 		void SetEffect(ShotType a_type, Camera::Move a_move)
@@ -1109,7 +1111,7 @@ namespace SD::Menu
 			auto current = Camera::Shot::MoveOf(a_type);
 
 			if (BeginRows("shotEdit")) {
-				Row(L10n::Get("shots.editor.effect"));
+				Row(Tr("Effect"));
 				if (Im::BeginCombo("###effect", EffectLabel(current))) {
 					for (const auto move : kMoves) {
 						const bool selected = move == current;
@@ -1127,28 +1129,28 @@ namespace SD::Menu
 				// Hidden rather than greyed out; the row above already says "None".
 				if (current != Camera::Move::kLocked) {
 					int amount = Camera::Shot::MoveAmount(a_type);
-					if (SliderRow(L10n::Get("shots.editor.amount"), amount, 0, 100, "Shots",
+					if (SliderRow(Tr("Amount"), amount, 0, 100, "Shots",
 							Camera::MoveAmountKey(a_type), "%d%%")) {
 						Camera::Shot::SetMoveAmount(a_type, amount);
 					}
 
 					int moveTime = Camera::Shot::MoveTime(a_type);
-					if (SecondsRow(L10n::Get("shots.editor.duration"), moveTime, 30, 900, "Shots",
+					if (SecondsRow(Tr("Duration"), moveTime, 30, 900, "Shots",
 							Camera::MoveTimeKey(a_type))) {
 						Camera::Shot::SetMoveTime(a_type, moveTime);
 					}
 				}
 
 				// "FOV", after the unit, so the number in the track needs no caption.
-				if (SliderRow(L10n::Get("shots.editor.fov"), lens, Camera::kMinLens, Camera::kMaxLens, "Shots",
+				if (SliderRow(Tr("FOV"), lens, Camera::kMinLens, Camera::kMaxLens, "Shots",
 						Camera::LensKey(a_type), "%d\xc2\xb0")) {
 					Camera::Shot::SetLens(a_type, lens);
 				}
 
 				// "Frequency" rather than "Weight": doubling it doubles how often the angle
 				// comes up.
-				if (SliderRow(L10n::Get("shots.editor.frequency"), weight, 0, 100, "Shots",
-						Camera::WeightKey(a_type), weight == 0 ? L10n::Get("common.never") : "%d")) {
+				if (SliderRow(Tr("Frequency"), weight, 0, 100, "Shots",
+						Camera::WeightKey(a_type), weight == 0 ? Tr("never") : "%d")) {
 					Camera::Shot::SetWeight(a_type, weight);
 				}
 
@@ -1158,7 +1160,7 @@ namespace SD::Menu
 			// Per-angle lighting, only shown with [Lighting] bPerShot=1 set by hand.
 			if (Config::Bool("Lighting", "bPerShot", false)) {
 				Im::Spacing();
-				Im::SeparatorText(L10n::Get("shots.editor.light"));
+				Im::SeparatorText(Tr("Light"));
 
 				const auto looks = Scene::AllLooks();
 				int        look = Camera::Shot::LightOf(a_type);
@@ -1170,17 +1172,17 @@ namespace SD::Menu
 				}
 
 				if (BeginRows("shotLight")) {
-					Row(L10n::Get("shots.editor.look"));
-				if (Im::BeginCombo("###look", L10n::Get("look." + std::string(looks[static_cast<std::size_t>(look)].key) + ".name", looks[static_cast<std::size_t>(look)].name))) {
+					Row(Tr("Look"));
+				if (Im::BeginCombo("###look", Tr(looks[static_cast<std::size_t>(look)].name))) {
 						for (std::size_t i = 0; i < looks.size(); ++i) {
 							const bool selected = static_cast<int>(i) == look;
-							if (Im::Selectable(L10n::Get("look." + std::string(looks[i].key) + ".name", looks[i].name), selected)) {
+							if (Im::Selectable(Tr(looks[i].name), selected)) {
 								Camera::Shot::SetLight(a_type, static_cast<int>(i));
 								Config::SetString("Shots", Camera::LightKey(a_type), looks[i].key);
 								look = static_cast<int>(i);
 							}
 							if (Im::IsItemHovered()) {
-								Im::SetTooltip("%s", L10n::Get("look." + std::string(looks[i].key) + ".summary", looks[i].summary));
+								Im::SetTooltip("%s", Tr(looks[i].summary));
 							}
 							if (selected) {
 								Im::SetItemDefaultFocus();
@@ -1194,11 +1196,11 @@ namespace SD::Menu
 					int  lz = Camera::Shot::LightOffsetZ(a_type);
 					bool nudged = false;
 
-					nudged |= SliderRow(L10n::Get("shots.editor.leftRight"), lx, -400, 400, "Shots",
+					nudged |= SliderRow(Tr("Left / Right"), lx, -400, 400, "Shots",
 						Camera::LightXKey(a_type));
-					nudged |= SliderRow(L10n::Get("shots.editor.nearFar"), ly, -400, 400, "Shots",
+					nudged |= SliderRow(Tr("Near / Far"), ly, -400, 400, "Shots",
 						Camera::LightYKey(a_type));
-					nudged |= SliderRow(L10n::Get("shots.editor.downUp"), lz, -400, 400, "Shots",
+					nudged |= SliderRow(Tr("Down / Up"), lz, -400, 400, "Shots",
 						Camera::LightZKey(a_type));
 
 					if (nudged) {
@@ -1226,7 +1228,7 @@ namespace SD::Menu
 
 			Im::BeginDisabled(!tuned);
 			Icon(kIconReset, tuned ? kBlue : kMuted);
-			if (Im::Button(L10n::Get("shots.editor.putThisAngleBack"))) {
+			if (Im::Button(Tr("Put This Angle Back"))) {
 				Camera::Shot::SetWeight(a_type, authoredWeight);
 				Camera::Shot::SetLens(a_type, authoredLens);
 				Camera::Shot::SetMove(a_type, authoredMove);
@@ -1242,7 +1244,7 @@ namespace SD::Menu
 			Im::EndDisabled();
 
 			Im::SameLine();
-			if (Im::Button(L10n::Get("common.close"))) {
+			if (Im::Button(Tr("button|Close"))) {
 				Im::CloseCurrentPopup();
 			}
 
@@ -1277,12 +1279,12 @@ namespace SD::Menu
 			constexpr float kSlack = 4.0f;
 
 			const float onWidth = Im::GetFrameHeight() + cell + kSlack;
-			const float freqWidth = Im::CalcTextSize(L10n::Get("shots.editor.frequency")).x + cell + kSlack;
-			const float editWidth = Im::CalcTextSize(L10n::Get("common.edit")).x + frame + cell + kSlack;
+			const float freqWidth = Im::CalcTextSize(Tr("Frequency")).x + cell + kSlack;
+			const float editWidth = Im::CalcTextSize(Tr("Edit")).x + frame + cell + kSlack;
 
 			Im::TableSetupColumn("", kFixed | kNoHeader, onWidth, id(1));
-			Im::TableSetupColumn(L10n::Get("shots.header.angle"), kStretch, 1.0f, id(2));
-			Im::TableSetupColumn(L10n::Get("shots.editor.frequency"), kFixed, freqWidth, id(3));
+			Im::TableSetupColumn(Tr("Angle"), kStretch, 1.0f, id(2));
+			Im::TableSetupColumn(Tr("Frequency"), kFixed, freqWidth, id(3));
 			Im::TableSetupColumn("", kFixed | kNoHeader, editWidth, id(4));
 		}
 
@@ -1318,7 +1320,7 @@ namespace SD::Menu
 			Im::TableNextColumn();
 			Im::AlignTextToFramePadding();
 			if (weight == 0) {
-				Im::TextDisabled(L10n::Get("common.never"));
+				Im::TextDisabled(Tr("never"));
 			} else {
 				Im::TextDisabled("%d", weight);
 			}
@@ -1327,7 +1329,7 @@ namespace SD::Menu
 			Im::PushStyleColor(kColButton, kBlueDeep);
 			Im::PushStyleColor(kColButtonHovered, kBlueLine);
 			Im::PushStyleColor(kColButtonActive, kBlue);
-			if (Im::SmallButton(L10n::Get("common.edit"))) {
+			if (Im::SmallButton(Tr("Edit"))) {
 				Im::OpenPopup("###edit");
 			}
 			Im::PopStyleColor(3);
@@ -1373,7 +1375,7 @@ namespace SD::Menu
 
 			char heading[160]{};
 			std::snprintf(heading, sizeof(heading), "%s###%s",
-				L10n::Fmt("shots.section.count", a_title, on, total).c_str(), a_id);
+				L10n::Fmt("{0}  -  {1} of {2} on", a_title, on, total).c_str(), a_id);
 
 			Icon(kIconShots, kBlue);
 
@@ -1398,11 +1400,11 @@ namespace SD::Menu
 			Im::PushStyleColor(kColButton, kBlueDeep);
 			Im::PushStyleColor(kColButtonHovered, kBlueLine);
 			Im::PushStyleColor(kColButtonActive, kBlue);
-			if (Im::SmallButton(L10n::Get("common.allOn"))) {
+			if (Im::SmallButton(Tr("All on"))) {
 				SetAll(a_shots, true);
 			}
 			Im::SameLine();
-			if (Im::SmallButton(L10n::Get("common.allOff"))) {
+			if (Im::SmallButton(Tr("All off"))) {
 				SetAll(a_shots, false);
 			}
 			Im::PopStyleColor(3);
@@ -1457,15 +1459,15 @@ namespace SD::Menu
 				kNpcShots.size() + kPlayerShots.size() + kRoomShots.size());
 
 			// The tally rides on the page heading.
-			const std::string tally = L10n::Fmt("shots.tally", on, total);
-			PageHeader(kIconShots, L10n::Get("page.shots"), tally.c_str());
+			const std::string tally = L10n::Fmt("{0} of {1} in play", on, total);
+			PageHeader(kIconShots, Tr("SHOTS"), tally.c_str());
 
-			ShotSection(L10n::Get("shots.section.npc"), "npcCols", kNpcShots,
-				L10n::Get("shots.empty.npc"));
-			ShotSection(L10n::Get("shots.section.pc"), "playerCols", kPlayerShots,
-				L10n::Get("shots.empty.pc"));
-			ShotSection(L10n::Get("shots.section.room"), "roomCols", kRoomShots,
-				L10n::Get("shots.empty.room"));
+			ShotSection(Tr("NPC"), "npcCols", kNpcShots,
+				Tr("Nothing here is on. The camera has no angle to use while they are speaking, so it will fall back to a plain shot for every line."));
+			ShotSection(Tr("PC"), "playerCols", kPlayerShots,
+				Tr("Nothing here is on. The camera has no angle to use on your turn. Turn at least one on, or switch off 'Cut To You On Your Turn' under Camera."));
+			ShotSection(Tr("Room"), "roomCols", kRoomShots,
+				Tr("Nothing here is on. That is a perfectly normal way to shoot a conversation - the camera will simply stay on faces."));
 		}
 
 		// ---- Presets -----------------------------------------------------------
@@ -1548,7 +1550,7 @@ namespace SD::Menu
 			constexpr unsigned kSlotGold = 0xFF4FC4E8u;
 
 			Im::PushStyleColor(kColText, kSlotGold);
-			Im::SeparatorText(L10n::Get("presets.myPresets"));
+			Im::SeparatorText(Tr("MY PRESETS"));
 			Im::PopStyleColor();
 
 			const int activeSlot = presetState.activeSlot;
@@ -1568,10 +1570,10 @@ namespace SD::Menu
 				char header[192]{};
 				if (slot.used) {
 					std::snprintf(header, sizeof(header), "%s%s###slot",
-						slot.name.c_str(), live ? L10n::Get("presets.inUse") : "");
+						slot.name.c_str(), live ? Tr("  (in use)") : "");
 				} else {
 					std::snprintf(header, sizeof(header), "%s###slot",
-						L10n::Fmt("presets.slotEmpty", i + 1).c_str());
+						L10n::Fmt("Slot {0}   -   empty", i + 1).c_str());
 				}
 
 				Icon(live ? kIconCheck : kIconPresets,
@@ -1586,19 +1588,19 @@ namespace SD::Menu
 
 					if (slot.used) {
 						Icon(kIconCheck, kBlue);
-						if (Im::Button(L10n::Get("common.use"))) {
+						if (Im::Button(Tr("Use"))) {
 							Camera::ApplyCustomSlot(i);
 							RefreshPresetState(true);
 						}
 						Im::SameLine();
 						Icon(kIconSave, kBlue);
-						if (Im::Button(L10n::Get("common.saveOver"))) {
+						if (Im::Button(Tr("Save Over"))) {
 							Camera::SaveCustomSlot(i, nameBuf[idx].data());
 							RefreshPresetState(true);
 						}
 						Im::SameLine();
 						Icon(kIconDelete, kAmber);
-						if (Im::Button(L10n::Get("common.delete"))) {
+						if (Im::Button(Tr("Delete"))) {
 							Camera::DeleteCustomSlot(i);
 							nameBuf[idx][0] = '\0';
 							RefreshPresetState(true);
@@ -1613,13 +1615,13 @@ namespace SD::Menu
 					} else {
 						Icon(kIconRename, kMuted);
 						Im::SetNextItemWidth(220.0f);
-						Im::InputTextWithHint("Name", L10n::Get("presets.hintName"),
+						Im::InputTextWithHint("Name", Tr("e.g. My tavern look"),
 							nameBuf[idx].data(), nameBuf[idx].size());
 
 						const bool named = nameBuf[idx][0] != '\0';
 						Im::BeginDisabled(!named);
 						Icon(kIconSave, named ? kBlue : kMuted);
-						if (Im::Button(L10n::Get("presets.saveWhatIHaveNow"))) {
+						if (Im::Button(Tr("Save What I Have Now"))) {
 							Camera::SaveCustomSlot(i, nameBuf[idx].data());
 							RefreshPresetState(true);
 						}
@@ -1641,12 +1643,12 @@ namespace SD::Menu
 		{
 			Im::Spacing();
 			Im::PushStyleColor(kColText, kBlue);
-			Im::SeparatorText(L10n::Get("presets.installed"));
+			Im::SeparatorText(Tr("INSTALLED PRESETS"));
 			Im::PopStyleColor();
 
 			const auto& installed = Camera::InstalledPresets();
 			if (installed.empty()) {
-				Note(L10n::Get("presets.noneInstalled"));
+				Note(Tr("None installed. Preset files go in SKSE/Plugins/SceneDirector/Presets/, or come with a preset mod."));
 				return;
 			}
 
@@ -1657,17 +1659,17 @@ namespace SD::Menu
 				auto dials = Camera::Director::GetTunables();
 				Icon(kIconTimer, dials.situationalPresets ? kGreen : kMuted);
 				Im::PushStyleColor(kColCheck, kGreen);
-				if (Im::Checkbox(L10n::Get("presets.switchBySituation"), &dials.situationalPresets)) {
+				if (Im::Checkbox(Tr("Switch Presets By Situation"), &dials.situationalPresets)) {
 					Config::SetBool("Presets", "bSituational", dials.situationalPresets);
 					Camera::Director::ApplyTunables(dials);
 				}
 				Im::PopStyleColor();
-				Help(L10n::Get("presets.switchBySituation.help"));
+				Help(Tr("Presets marked Automatic take over the conversations they describe, then hand back to your own settings when it ends. Nothing they do is saved."));
 
 				if (const auto inUse = Camera::Situational::Current(); !inUse.empty()) {
 					Icon(kIconCheck, kGreen);
 					Im::PushStyleColor(kColText, kGreen);
-					Im::TextWrapped("%s", L10n::Fmt("presets.currentConversation", inUse).c_str());
+					Im::TextWrapped("%s", L10n::Fmt("This conversation: {0}", inUse).c_str());
 					Im::PopStyleColor();
 				}
 				Im::Spacing();
@@ -1690,7 +1692,7 @@ namespace SD::Menu
 				Im::EndDisabled();
 
 				std::string about = preset.author.empty()
-					? std::string{} : L10n::Fmt("presets.byAuthor", preset.author);
+					? std::string{} : L10n::Fmt("by {0}", preset.author);
 				if (!preset.description.empty()) {
 					about += about.empty() ? preset.description : " - " + preset.description;
 				}
@@ -1719,10 +1721,10 @@ namespace SD::Menu
 				// parts that were skipped.
 				if (!preset.problem.empty()) {
 					std::string problem = preset.usable
-						? L10n::Fmt("presets.problemSkipped", preset.file, preset.problem)
-						: L10n::Fmt("presets.problemFile", preset.file, preset.problem);
+						? L10n::Fmt("{0}, skipped: {1}", preset.file, preset.problem)
+						: L10n::Fmt("{0}: {1}", preset.file, preset.problem);
 					if (preset.skipped > 1) {
-						problem += L10n::Fmt("presets.moreInLog", preset.skipped - 1);
+						problem += L10n::Fmt(" ({0} more in the log)", preset.skipped - 1);
 					}
 					Im::PushStyleColor(kColText, kAmber);
 					Im::TextWrapped("      %s", problem.c_str());
@@ -1758,13 +1760,13 @@ namespace SD::Menu
 			static int whose = 0;
 
 			// Menu label, then the word the file uses.
-			static const std::vector<std::pair<std::string, std::string>> kPlaces{ { L10n::Get("situation.place.any"), "" },
-				{ L10n::Get("situation.place.inns"), "inn" }, { L10n::Get("situation.place.cities"), "city" }, { L10n::Get("situation.place.towns"), "town" }, { L10n::Get("situation.place.villages"), "settlement" },
-				{ L10n::Get("situation.place.homes"), "home" }, { L10n::Get("situation.place.castles"), "castle" }, { L10n::Get("situation.place.temples"), "temple" }, { L10n::Get("situation.place.shops"), "shop" },
-				{ L10n::Get("situation.place.dungeons"), "dungeon" }, { L10n::Get("situation.place.camps"), "camp" } };
-			static const std::vector<std::pair<std::string, std::string>> kWho{ { L10n::Get("situation.who.any"), "" },
-				{ L10n::Get("situation.who.followers"), "follower" }, { L10n::Get("situation.who.merchants"), "merchant" }, { L10n::Get("situation.who.innkeepers"), "innkeeper" },
-				{ L10n::Get("situation.who.guards"), "guard" }, { L10n::Get("situation.who.children"), "child" }, { L10n::Get("situation.who.creatures"), "creature" } };
+			static const std::vector<std::pair<std::string, std::string>> kPlaces{ { Tr("Any Place"), "" },
+				{ Tr("Inns"), "inn" }, { Tr("Cities"), "city" }, { Tr("Towns"), "town" }, { Tr("Villages"), "settlement" },
+				{ Tr("Homes"), "home" }, { Tr("Castles"), "castle" }, { Tr("Temples"), "temple" }, { Tr("Shops"), "shop" },
+				{ Tr("Dungeons"), "dungeon" }, { Tr("Camps"), "camp" } };
+			static const std::vector<std::pair<std::string, std::string>> kWho{ { Tr("Anyone"), "" },
+				{ Tr("Followers"), "follower" }, { Tr("Merchants"), "merchant" }, { Tr("Innkeepers"), "innkeeper" },
+				{ Tr("Guards"), "guard" }, { Tr("Children"), "child" }, { Tr("Creatures"), "creature" } };
 			const auto labels = [](const std::vector<std::pair<std::string, std::string>>& a_items) {
 				std::vector<std::string> out;
 				for (const auto& item : a_items) {
@@ -1777,18 +1779,18 @@ namespace SD::Menu
 			const auto person = Camera::Situational::LastPerson();
 			auto       whoLabels = labels(kWho);
 			if (person && !person->name.empty()) {
-				whoLabels.push_back(L10n::Fmt("situation.onlyThisPerson", person->name));
+				whoLabels.push_back(L10n::Fmt("Only {0}", person->name));
 			}
 
 			Im::Spacing();
-			Text(kMuted, L10n::Get("situation.useByItself"));
+			Text(kMuted, Tr("Use It By Itself"));
 			if (BeginRows("exportWhen")) {
-				ChoiceRow(L10n::Get("situation.where"), "###where", where, { L10n::Get("situation.where.any"), L10n::Get("situation.where.indoors"), L10n::Get("situation.where.outdoors") });
-				ChoiceRow(L10n::Get("situation.place"), "###place", place, labels(kPlaces));
-				ChoiceRow(L10n::Get("situation.time"), "###time", time, { L10n::Get("situation.time.any"), L10n::Get("situation.time.day"), L10n::Get("situation.time.night"), L10n::Get("situation.time.morning"), L10n::Get("situation.time.afternoon"), L10n::Get("situation.time.evening") });
-				ChoiceRow(L10n::Get("situation.weather"), "###weather", weather, { L10n::Get("situation.weather.any"), L10n::Get("situation.weather.clear"), L10n::Get("situation.weather.cloudy"), L10n::Get("situation.weather.rain"), L10n::Get("situation.weather.snow") });
-				ChoiceRow(L10n::Get("situation.who"), "###who", who, whoLabels);
-				ChoiceRow(L10n::Get("situation.conversation"), "###whose", whose, { L10n::Get("situation.conversation.either"), L10n::Get("situation.conversation.yours"), L10n::Get("situation.conversation.overheard") });
+				ChoiceRow(Tr("Where"), "###where", where, { Tr("Anywhere"), Tr("Indoors"), Tr("Outdoors") });
+				ChoiceRow(Tr("Place"), "###place", place, labels(kPlaces));
+				ChoiceRow(Tr("Time"), "###time", time, { Tr("Any Time"), Tr("Day"), Tr("Night"), Tr("Morning"), Tr("Afternoon"), Tr("Evening") });
+				ChoiceRow(Tr("Weather"), "###weather", weather, { Tr("Any Weather"), Tr("weather|Clear"), Tr("Cloudy"), Tr("Rain"), Tr("Snow") });
+				ChoiceRow(Tr("Who"), "###who", who, whoLabels);
+				ChoiceRow(Tr("Conversation"), "###whose", whose, { Tr("Yours Or Overheard"), Tr("Yours"), Tr("Overheard") });
 				EndRows();
 			}
 
@@ -1826,24 +1828,24 @@ namespace SD::Menu
 
 			Im::Spacing();
 			Im::PushStyleColor(kColText, kBlue);
-			Im::SeparatorText(L10n::Get("presets.export"));
+			Im::SeparatorText(Tr("EXPORT"));
 			Im::PopStyleColor();
 
-			Note(L10n::Get("presets.exportNote"));
+			Note(Tr("Saves the current settings as a preset file, to share or to package as a mod. Pick a situation and it also switches itself on there."));
 
 			Im::PushID("export");
 
 			Icon(kIconRename, kMuted);
 			Im::SetNextItemWidth(220.0f);
-			Im::InputTextWithHint("Name", L10n::Get("presets.hintExportName"), name.data(), name.size());
+			Im::InputTextWithHint("Name", Tr("e.g. Tavern Talk"), name.data(), name.size());
 
 			Icon(kIconRename, kMuted);
 			Im::SetNextItemWidth(220.0f);
-			Im::InputTextWithHint("Author", L10n::Get("common.optional"), author.data(), author.size());
+			Im::InputTextWithHint("Author", Tr("optional"), author.data(), author.size());
 
 			Icon(kIconRename, kMuted);
 			Im::SetNextItemWidth(320.0f);
-			Im::InputTextWithHint("Description", L10n::Get("presets.hintDescription"), description.data(), description.size());
+			Im::InputTextWithHint("Description", Tr("optional, one line"), description.data(), description.size());
 
 			const auto when = RenderSituation();
 
@@ -1854,7 +1856,7 @@ namespace SD::Menu
 
 			Im::BeginDisabled(!named);
 			Icon(kIconSave, named ? kBlue : kMuted);
-			if (Im::Button(replaces ? L10n::Get("presets.replaceInstalledFile") : L10n::Get("presets.exportCurrentSettings"))) {
+			if (Im::Button(replaces ? Tr("Replace Installed File") : Tr("Export Current Settings"))) {
 				result = Camera::ExportPreset(name.data(), author.data(), description.data(),
 					when.Empty() ? nullptr : &when);
 				RefreshPresetState(true);
@@ -1867,7 +1869,7 @@ namespace SD::Menu
 					Im::PushStyleColor(kColText, kGreen);
 					Im::TextWrapped("%s", result.message.c_str());
 					Im::PopStyleColor();
-					Note(L10n::Get("presets.moNote"));
+					Note(Tr("With Mod Organizer it's in Overwrite. Move it into a mod to keep it, or zip that mod to share it."));
 				} else {
 					Warning(result.message.c_str());
 				}
@@ -1879,28 +1881,16 @@ namespace SD::Menu
 		// The preset's name and one-line summary, in the current language,
 		// keyed by the preset's ini token. A key with no entry falls back to
 		// the authored English in the table below.
-		[[nodiscard]] const char* PresetNameOf(const Camera::Preset& a_preset)
-		{
-			return L10n::Get("preset." + std::string(a_preset.key) + ".name",
-				a_preset.name);
-		}
-
-		[[nodiscard]] const char* PresetSummaryOf(const Camera::Preset& a_preset)
-		{
-			return L10n::Get("preset." + std::string(a_preset.key) + ".summary",
-				a_preset.summary);
-		}
-
 		void __stdcall RenderPresets()
 		{
 			const Compact compact;
 
 			RefreshPresetState(false);
 
-			PageHeader(kIconPresets, L10n::Get("page.presets"));
+			PageHeader(kIconPresets, Tr("PRESETS"));
 
 			// The one note on this page: applying a look overwrites the Shots page.
-			Note(L10n::Get("presets.tickingNote"));
+			Note(Tr("Ticking one rewrites the Shots page. Nothing is locked afterwards."));
 			Im::Spacing();
 
 			const auto presets = Camera::AllPresets();
@@ -1921,7 +1911,7 @@ namespace SD::Menu
 				Im::PushStyleColor(kColCheck, kGreen);
 
 				bool ticked = current;
-				if (Im::Checkbox(PresetNameOf(preset), &ticked)) {
+				if (Im::Checkbox(L10n::Tr("preset|" + std::string(preset.name)), &ticked)) {
 					if (ticked) {
 						Camera::ApplyPreset(preset);
 					}
@@ -1934,7 +1924,7 @@ namespace SD::Menu
 				Im::PopStyleColor(2);
 
 				Im::PushStyleColor(kColText, kMuted);
-				Im::TextWrapped("      %s", PresetSummaryOf(preset));
+				Im::TextWrapped("      %s", Tr(preset.summary));
 				Im::PopStyleColor();
 
 				Im::PopID();
@@ -1946,7 +1936,7 @@ namespace SD::Menu
 
 			Im::Spacing();
 			Im::Separator();
-			Note(L10n::Get("presets.noMenuNote"));
+			Note(Tr("No menu? SD.ini, [Presets] sApply=close (or an installed preset's name) - applies once, then clears."));
 		}
 
 		// ---- About -------------------------------------------------------------
@@ -1955,20 +1945,20 @@ namespace SD::Menu
 		{
 			const Compact compact;
 
-			PageHeader(kIconAbout, L10n::Get("page.about"));
-			Note(L10n::Get("about.by"));
+			PageHeader(kIconAbout, Tr("CINEMATIC CONVERSATION CAMERA"));
+			Note(Tr("by hashhbbrown"));
 			Im::Spacing();
 
 			Im::TextWrapped(
-				L10n::Get("about.p1"));
+				Tr("Skyrim points one camera at a conversation and leaves it there. Whoever is speaking, whatever they are saying, however long it goes on - the shot never changes. You are not in the scene, you are standing next to it."));
 			Im::Spacing();
 
 			Im::TextWrapped(
-				L10n::Get("about.p2"));
+				Tr("Every dialogue camera mod before this one describes the camera as an offset from the player. An offset can orbit you, raise you, tighten on you - but it can never stand behind the person you are talking to. That single limitation is why no Skyrim mod has ever cut to a reverse shot."));
 			Im::Spacing();
 
 			Im::TextWrapped(
-				L10n::Get("about.p3"));
+				Tr("This one solves for a position in the world instead, using where both people actually are. Once the camera is free of you it can do what a film crew does: shoot over your shoulder, cut to theirs, hold the two of you while you read your options, creep closer when a line is delivered with weight. A conversation that is cut, rather than merely watched."));
 			Im::Spacing();
 
 			// Diagnostics (iPoseMode, bLogFaceAnim) and [Lighting] aren't shown here on
@@ -1980,20 +1970,20 @@ namespace SD::Menu
 			if (Camera::Director::Staging()) {
 				Icon(kIconCheck, kGreen);
 				Im::PushStyleColor(kColText, kGreen);
-				Im::TextUnformatted(L10n::Get("about.stagingActive"));
+				Im::TextUnformatted(Tr("Staging: active"));
 				Im::PopStyleColor();
 			} else {
-				Note(L10n::Get("about.stagingIdle"));
+				Note(Tr("Staging: idle"));
 			}
 
-			Note(L10n::Get("about.settingsNote"));
-			Note(L10n::Get("about.slidersNote"));
+			Note(Tr("Settings are written to SKSE/Plugins/SD_user.ini and applied immediately. Updates replace SD.ini but never that file."));
+			Note(Tr("Sliders persist when released, not while dragging."));
 
 			// The language control. Each language is listed under the name in
 			// its own file's "$name" entry, so a language always shows in its
 			// own script, and switching re-reads every string next frame.
 			Im::Spacing();
-			Im::SeparatorText(L10n::Get("about.language"));
+			Im::SeparatorText(Tr("Language"));
 
 			if (BeginRows("aboutLanguage")) {
 				const auto choices = L10n::Choices();
@@ -2008,7 +1998,7 @@ namespace SD::Menu
 					}
 				}
 				const int before = selection;
-				ChoiceRow(L10n::Get("about.language"), "###language", selection, names);
+				ChoiceRow(Tr("Language"), "###language", selection, names);
 				if (selection != before && selection >= 0 &&
 					selection < static_cast<int>(choices.size())) {
 					static_cast<void>(L10n::Set(
@@ -2016,16 +2006,16 @@ namespace SD::Menu
 				}
 				EndRows();
 			}
-			Note(L10n::Get("about.language.help"));
+			Note(Tr("Translations are files in SKSE/Plugins/SceneDirector/Languages, made by other players - see How To Translate.txt there. With no choice made, the menus follow Skyrim's own language when a dictionary for it exists."));
 
 			if (const auto problem = L10n::LastSaveProblem()) {
-				Warning(L10n::Fmt("about.saveFailed", problem).c_str());
+				Warning(L10n::Fmt("Could not save the language choice - {0} The selection stays for this session; the next launch returns to the saved language.", problem).c_str());
 			}
 
-			Im::SeparatorText(L10n::Get("about.reset"));
+			Im::SeparatorText(Tr("Reset"));
 
 			Icon(kIconReset, kBlue);
-			if (Im::Button(L10n::Get("common.restoreDefaults"))) {
+			if (Im::Button(Tr("Restore Defaults"))) {
 				// Reset every key the Camera and Screen pages can write. Values come from a
 				// default-constructed Tunables, so they can't drift from the shipped defaults.
 				const Camera::Tunables defaults{};
@@ -2075,11 +2065,11 @@ namespace SD::Menu
 				Config::SetInt("Direction", "iTogetherChance", defaults.twoShotChance);
 				Config::SetInt("Direction", "iTogetherLines", defaults.twoShotLines);
 				Config::SetInt("Direction", "iTogetherReach", defaults.twoShotReach);
-				Config::SetBool(L10n::Get("screen.group.sound"), "bVoicesUpClose", defaults.voicesUpClose);
+				Config::SetBool(Tr("Sound"), "bVoicesUpClose", defaults.voicesUpClose);
 
 				Log::Info(Log::Category::kCore, "Direction dials reset to defaults from the menu."sv);
 			}
-			Note(L10n::Get("about.resetNote"));
+			Note(Tr("Does not touch the Shots page. Use a preset for that."));
 		}
 	}
 
@@ -2094,7 +2084,7 @@ namespace SD::Menu
 			return;
 		}
 
-		MF::SetSection(L10n::Get("menu.section.title"));
+		MF::SetSection(Tr("Cinematic Conversation Camera"));
 
 		// Kept alive for the process; the wrapper unregisters in its destructor.
 		static auto* menuInput = MF::AddInputEvent(OnMenuInput);
@@ -2106,13 +2096,13 @@ namespace SD::Menu
 		// The Light page isn't registered. The lamps still exist (Scene::LightRig,
 		// [Lighting] in SD.ini) and work when [Lighting] bLights=1 is set by hand;
 		// per-angle lighting shows in the shot editor with [Lighting] bPerShot=1.
-		MF::AddSectionItem(L10n::Get("menu.section.presets"), RenderPresets);
-		MF::AddSectionItem(L10n::Get("menu.section.camera"), RenderCamera);
-		MF::AddSectionItem(L10n::Get("menu.section.shots"), RenderShots);
-		MF::AddSectionItem(L10n::Get("menu.section.screen"), RenderScreen);
-		MF::AddSectionItem(L10n::Get("menu.section.faces"), RenderFaces);
-		MF::AddSectionItem(L10n::Get("menu.section.keys"), RenderControls);
-		MF::AddSectionItem(L10n::Get("menu.section.about"), RenderAbout);
+		MF::AddSectionItem(Tr("Presets"), RenderPresets);
+		MF::AddSectionItem(Tr("Camera"), RenderCamera);
+		MF::AddSectionItem(Tr("Shots"), RenderShots);
+		MF::AddSectionItem(Tr("Screen"), RenderScreen);
+		MF::AddSectionItem(Tr("Faces"), RenderFaces);
+		MF::AddSectionItem(Tr("Keys"), RenderControls);
+		MF::AddSectionItem(Tr("About"), RenderAbout);
 
 		Log::Info(Log::Category::kCore, "SKSE Menu Framework detected; settings panel registered."sv);
 	}

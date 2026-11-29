@@ -1,6 +1,8 @@
 #include "SD/Camera/Director.h"
 #include "SD/Core/Localization.h"
 namespace L10n = SD::Localization;
+using SD::Localization::Tr;
+using SD::Localization::Fmt;
 #include "SD/Camera/FaceFrame.h"
 
 #include "SD/Camera/Presets.h"
@@ -7169,10 +7171,10 @@ namespace SD::Camera
 	std::string_view FramingLabel(Framing a_framing) noexcept
 	{
 		switch (a_framing) {
-		case Framing::kThem: return L10n::Get("framing.them");
-		case Framing::kYou:  return L10n::Get("framing.you");
-		case Framing::kRoom: return L10n::Get("framing.theRoom");
-		default:             return L10n::Get("framing.automatic");
+		case Framing::kThem: return Tr("them");
+		case Framing::kYou:  return Tr("you");
+		case Framing::kRoom: return Tr("the room");
+		default:             return Tr("automatic");
 		}
 	}
 

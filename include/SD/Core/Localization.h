@@ -44,17 +44,12 @@ namespace SD::Localization
 	// side effects if there is no dictionary for the code.
 	bool Set(std::string_view a_code);
 
-	// The string for a_key in the current language. Falls back to English, then
-	// to the key itself, so a missing dictionary degrades to readable English
-	// keys rather than empty controls. a_key must be null-terminated, which is
-	// true of every literal; composed keys (built at runtime) must instead use
-	// the overload below with an explicit fallback.
-	[[nodiscard]] const char* Get(std::string_view a_key);
-
-	// Same, with a caller-supplied last resort for keys built at runtime -- a
-	// preset file's name, a light look's label -- where showing the raw key would
-	// be worse than showing the authored English.
-	[[nodiscard]] const char* Get(std::string_view a_key, std::string_view a_fallback);
+		// The text shown for a piece of English menu text: its translation in the
+	// active language, or the English source itself when there is none - so a
+	// missing file, a missing line or a line left empty always degrades to
+	// readable English rather than to empty controls. a_source must be
+	// null-terminated, which is true of every literal.
+	[[nodiscard]] const char* Tr(std::string_view a_source);
 
 	// Turns one format argument into the text a placeholder is replaced with.
 	inline std::string ToArg(int a_value) { return std::to_string(a_value); }
@@ -66,7 +61,7 @@ namespace SD::Localization
 	[[nodiscard]] std::string
 	ReplacePlaceholders(std::string_view a_pattern, const std::vector<std::string>& a_args);
 
-	// Get(), with {0}..{9} filled from the arguments in order. Returns a
+	// Tr(), with {0}..{9} filled from the arguments in order. Returns a
 	// temporary; hand it to ImGui directly, which only reads the text for the
 	// duration of the call.
 	template <typename... Args>
@@ -74,7 +69,7 @@ namespace SD::Localization
 	{
 		std::vector<std::string> args;
 		(args.push_back(ToArg(std::forward<Args>(a_args))), ...);
-		return ReplacePlaceholders(Get(a_key), args);
+		return ReplacePlaceholders(Tr(a_key), args);
 	}
 
 	// Diagnostics for the last language-save attempt: nullptr when the choice
