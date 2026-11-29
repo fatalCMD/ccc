@@ -39,7 +39,7 @@ Every string the menu draws comes from a JSON dictionary in
 `Data/SKSE/Plugins/SceneDirector/Languages/`. `en.json` ships with the mod and
 is the default; `zh.json` is a Simplified Chinese translation. The **Language**
 control on the About page lists every dictionary in that folder (each names
-itself in its own `$name` entry) and remembers the choice in `[Interface] sLanguage` of `SD_user.ini``. A key missing from a translation
+itself in its own `$name` entry) and remembers the choice in `SKSE/Plugins/SceneDirector/language.cfg` (a one-line record written atomically, outside the profile API that a mod manager can shadow) and mirrors it into `[Interface] sLanguage` of `SD_user.ini`. A key missing from a translation
 falls back to English, so adding a language is just dropping in another file,
 and fixing text never needs a rebuild.
 

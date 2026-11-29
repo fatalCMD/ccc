@@ -227,41 +227,79 @@ namespace SD::Localization
 			return out;
 		}
 
+		// The language record: one line, the dictionary code. A file of our own,
+		// written atomically with plain file I/O - the Windows profile API used
+		// for SD_user.ini can be held in a shadow copy by a mod manager's file
+		// system hook, where the write claims success and never reaches the disk.
+		[[nodiscard]] std::wstring LanguageRecordPath()
+		{
+			return GameRoot() + L"\\Data\\SKSE\\Plugins\\SceneDirector\\language.cfg";
+		}
+
+		[[nodiscard]] std::string ReadLanguageRecord()
+		{
+			std::ifstream file{ LanguageRecordPath().c_str(), std::ios::binary };
+			std::string code{ std::istreambuf_iterator<char>{file},
+				std::istreambuf_iterator<char>{} };
+			while (!code.empty() && (code.back() == '\n' || code.back() == '\r' ||
+				code.back() == ' ')) {
+				code.pop_back();
+			}
+			return code;
+		}
+
 	void SaveChoice(std::string_view a_code)
 	{
-		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
+		// Primary record: our own tiny file, atomic write so a crash can never
+		// leave a truncated record.
+		std::string problem;
+		const auto record = LanguageRecordPath();
+		std::error_code ec;
+		const std::filesystem::path target(record);
+		std::filesystem::create_directories(target.parent_path(), ec);
+		std::filesystem::path tmp = target;
+		tmp += ".tmp";
+		{
+			std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+			if (!out) {
+				problem = "could not open the language record for writing.";
+			} else {
+				out << a_code << "\n";
+			}
+		}
+		if (problem.empty()) {
+			std::filesystem::rename(tmp, target, ec);
+			if (ec) {
+				// Rename can fail if the target is locked; overwrite directly.
+				std::ofstream out(target, std::ios::binary | std::ios::trunc);
+				if (!out) {
+					problem = "could not write the language record (rename and "
+						"direct overwrite both failed).";
+				}
+				std::filesystem::remove(tmp, ec);
+			}
+		}
+		if (problem.empty() && ReadLanguageRecord() != std::string{ a_code }) {
+			problem = "the language record did not persist (read back \"" +
+				ReadLanguageRecord() + "\").";
+		}
+
+		// Mirror into SD_user.ini, best effort: tools read it there, and under
+		// a mod manager this write can stay in a shadow copy, which is fine
+		// now that the record file above is authoritative.
 		std::wstring wide;
 		for (const char c : a_code) {
 			wide.push_back(static_cast<wchar_t>(c));
 		}
-		// Verify the write actually landed. Under a mod manager's virtual file
-		// system the write can claim success and still never reach the disk,
-		// which would silently revert the language on the next launch. The
-		// warning on the About page says so instead of failing quietly.
-		std::string problem;
-		if (!::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
-			problem = "SD_user.ini rejected the write (error " +
-				std::to_string(::GetLastError()) + ").";
-		} else {
-			// Flush the profile cache; Windows buffers these writes.
+		const auto path = GameRoot() + L"\\Data\\SKSE\\Plugins\\SD_user.ini";
+		if (::WritePrivateProfileStringW(kSection, kKey, wide.c_str(), path.c_str())) {
 			::WritePrivateProfileStringW(nullptr, nullptr, nullptr, path.c_str());
-			wchar_t readBack[16]{};
-			const auto got = ::GetPrivateProfileStringW(kSection, kKey, L"", readBack,
-				static_cast<DWORD>(std::size(readBack)), path.c_str());
-			std::string cameBack;
-			for (DWORD n = 0; n < got; ++n) {
-				cameBack.push_back(static_cast<char>(readBack[n]));
-			}
-			if (cameBack != std::string{ a_code }) {
-				problem = "SD_user.ini accepted the write but it did not persist (read "
-					"back \"" + cameBack + "\"). A mod manager's virtual file system "
-					"may be holding the file.";
-			}
 		}
+
 		if (problem.empty()) {
 			Trace("Interface language choice saved.");
 		} else {
-			Trace(problem + " Path: " + NarrowDiagnostic(path));
+			Trace(problem + " Path: " + NarrowDiagnostic(target.wstring()));
 		}
 		SetSaveProblem(problem);
 	}
@@ -318,7 +356,10 @@ namespace SD::Localization
 				// An explicit choice wins: the menu's record first, then the ini entry.
 				// With neither, the menus follow Skyrim's own language when a
 				// dictionary for it is installed.
-				std::string code = SavedChoice();
+				std::string code = ReadLanguageRecord();
+				if (code.empty()) {
+					code = SavedChoice();
+				}
 				if (code.empty()) {
 					code = SkyrimLanguageCode();
 				}
