@@ -3,6 +3,10 @@
 #include "SD/Camera/ShotAngles.h"
 
 #include "SD/Camera/Space.h"
+#include "SD/Core/Localization.h"
+namespace L10n = SD::Localization;
+using SD::Localization::Tr;
+using SD::Localization::Fmt;
 
 namespace SD::Camera
 {
@@ -622,50 +626,50 @@ namespace SD::Camera
 		switch (a_type) {
 		// Shots of the NPC. For the shoulder shots the camera is behind the player,
 		// hence "your".
-		case ShotType::kOverPlayerShoulder:     return "Over Your Shoulder"sv;
-		case ShotType::kOverPlayerShoulderLow:  return "Over Your Shoulder (Low)"sv;
-		case ShotType::kOverPlayerShoulderHigh: return "Over Your Shoulder (High)"sv;
-		case ShotType::kOverPlayerShoulderWide: return "Over Your Shoulder (Wide)"sv;
-		case ShotType::kDirtyNpc:           return "Over Your Shoulder (Tight)"sv;
-		case ShotType::kThreeQuarterNpc:    return "Three Quarters"sv;
-		case ShotType::kCloseUp:            return "Close Up"sv;
-		case ShotType::kExtremeClose:       return "Extreme Close Up"sv;
-		case ShotType::kCloseLow:           return "Close Up (Low)"sv;
-		case ShotType::kCloseHigh:          return "Close Up (High)"sv;
-		case ShotType::kCloseProfile:       return "Close Up (Side On)"sv;
-		case ShotType::kCloseWide:          return "Close Up (Wide)"sv;
-		case ShotType::kMediumNpc:          return "Head And Shoulders"sv;
-		case ShotType::kMediumProfile:      return "Head And Shoulders (Side On)"sv;
-		case ShotType::kLowAngle:           return "From Below"sv;
-		case ShotType::kLowProfile:         return "From Below (Side On)"sv;
-		case ShotType::kLongNpc:            return "Full Figure"sv;
-		case ShotType::kOverhead:           return "From High Above"sv;
+		case ShotType::kOverPlayerShoulder:     return Tr("Over Your Shoulder");
+		case ShotType::kOverPlayerShoulderLow:  return Tr("Over Your Shoulder (Low)");
+		case ShotType::kOverPlayerShoulderHigh: return Tr("Over Your Shoulder (High)");
+		case ShotType::kOverPlayerShoulderWide: return Tr("Over Your Shoulder (Wide)");
+		case ShotType::kDirtyNpc:           return Tr("Over Your Shoulder (Tight)");
+		case ShotType::kThreeQuarterNpc:    return Tr("Three Quarters");
+		case ShotType::kCloseUp:            return Tr("Close Up");
+		case ShotType::kExtremeClose:       return Tr("Extreme Close Up");
+		case ShotType::kCloseLow:           return Tr("Close Up (Low)");
+		case ShotType::kCloseHigh:          return Tr("Close Up (High)");
+		case ShotType::kCloseProfile:       return Tr("Close Up (Side On)");
+		case ShotType::kCloseWide:          return Tr("Close Up (Wide)");
+		case ShotType::kMediumNpc:          return Tr("Head And Shoulders");
+		case ShotType::kMediumProfile:      return Tr("Head And Shoulders (Side On)");
+		case ShotType::kLowAngle:           return Tr("From Below");
+		case ShotType::kLowProfile:         return Tr("From Below (Side On)");
+		case ShotType::kLongNpc:            return Tr("Full Figure");
+		case ShotType::kOverhead:           return Tr("From High Above");
 
 		// Shots of the player.
-		case ShotType::kOverNpcShoulder:        return "Over Their Shoulder"sv;
-		case ShotType::kOverNpcShoulderLow:     return "Over Their Shoulder (Low)"sv;
-		case ShotType::kOverNpcShoulderHigh:    return "Over Their Shoulder (High)"sv;
-		case ShotType::kOverNpcShoulderWide:    return "Over Their Shoulder (Wide)"sv;
-		case ShotType::kDirtyPlayer:        return "Over Their Shoulder (Tight)"sv;
-		case ShotType::kThreeQuarterPlayer: return "Three Quarters"sv;
-		case ShotType::kClosePlayer:        return "Close Up"sv;
-		case ShotType::kExtremeClosePlayer: return "Extreme Close Up"sv;
-		case ShotType::kMediumPlayer:       return "Head And Shoulders"sv;
-		case ShotType::kPlayerProfile:      return "Side On"sv;
-		case ShotType::kPlayerLow:          return "From Below"sv;
-		case ShotType::kHighAngle:          return "From Above"sv;
-		case ShotType::kLongPlayer:         return "Full Figure"sv;
-		case ShotType::kPlayerOverhead:     return "From High Above"sv;
+		case ShotType::kOverNpcShoulder:        return Tr("Over Their Shoulder");
+		case ShotType::kOverNpcShoulderLow:     return Tr("Over Their Shoulder (Low)");
+		case ShotType::kOverNpcShoulderHigh:    return Tr("Over Their Shoulder (High)");
+		case ShotType::kOverNpcShoulderWide:    return Tr("Over Their Shoulder (Wide)");
+		case ShotType::kDirtyPlayer:        return Tr("Over Their Shoulder (Tight)");
+		case ShotType::kThreeQuarterPlayer: return Tr("Three Quarters");
+		case ShotType::kClosePlayer:        return Tr("Close Up");
+		case ShotType::kExtremeClosePlayer: return Tr("Extreme Close Up");
+		case ShotType::kMediumPlayer:       return Tr("Head And Shoulders");
+		case ShotType::kPlayerProfile:      return Tr("Side On");
+		case ShotType::kPlayerLow:          return Tr("From Below");
+		case ShotType::kHighAngle:          return Tr("From Above");
+		case ShotType::kLongPlayer:         return Tr("Full Figure");
+		case ShotType::kPlayerOverhead:     return Tr("From High Above");
 
 		// Shots of the pair and of the room.
-		case ShotType::kTwoShot:            return "Both Of You"sv;
-		case ShotType::kProfile:            return "Both Of You (Side On)"sv;
-		case ShotType::kWide:               return "Wide"sv;
-		case ShotType::kMaster:             return "The Whole Room"sv;
-		case ShotType::kGroundLevel:        return "From The Floor"sv;
-		case ShotType::kDistant:            return "From Far Off"sv;
-		case ShotType::kDistantLow:         return "From Far Off (Low)"sv;
-		default:                            return "unknown"sv;
+		case ShotType::kTwoShot:            return Tr("Both Of You");
+		case ShotType::kProfile:            return Tr("Both Of You (Side On)");
+		case ShotType::kWide:               return Tr("Wide");
+		case ShotType::kMaster:             return Tr("The Whole Room");
+		case ShotType::kGroundLevel:        return Tr("From The Floor");
+		case ShotType::kDistant:            return Tr("From Far Off");
+		case ShotType::kDistantLow:         return Tr("From Far Off (Low)");
+		default:                            return Tr("unknown");
 		}
 	}
 
@@ -674,9 +678,10 @@ namespace SD::Camera
 	std::string_view SubjectName(ShotType a_type) noexcept
 	{
 		if (IsNeutral(a_type)) {
-			return "room"sv;
+return Tr("room");
 		}
-		return FavoursNpc(a_type) ? "them"sv : "you"sv;
+		return FavoursNpc(a_type) ? Tr("them") :
+			Tr("you");
 	}
 
 	// Never rename these. They're keys in the player's settings file, and a rename
@@ -1106,20 +1111,20 @@ namespace SD::Camera
 	std::string_view MoveLabel(Move a_move) noexcept
 	{
 		switch (a_move) {
-		case Move::kLocked:     return "Locked off"sv;
-		case Move::kPushIn:     return "Push in"sv;
-		case Move::kPullOut:    return "Pull out"sv;
-		case Move::kCraneUp:    return "Crane up"sv;
-		case Move::kCraneDown:  return "Crane down"sv;
-		case Move::kTiltUp:     return "Tilt up"sv;
-		case Move::kTiltDown:   return "Tilt down"sv;
-		case Move::kDrift:      return "Drift"sv;
-		case Move::kZoomIn:     return "Zoom in"sv;
-		case Move::kZoomOut:    return "Zoom out"sv;
-		case Move::kOrbitLeft:  return "Orbit left"sv;
-		case Move::kOrbitRight: return "Orbit right"sv;
-		case Move::kTruckLeft:  return "Slide left"sv;
-		case Move::kTruckRight: return "Slide right"sv;
+		case Move::kLocked:     return Tr("Locked off");
+		case Move::kPushIn:     return Tr("Push in");
+		case Move::kPullOut:    return Tr("Pull out");
+		case Move::kCraneUp:    return Tr("Crane up");
+		case Move::kCraneDown:  return Tr("Crane down");
+		case Move::kTiltUp:     return Tr("Tilt up");
+		case Move::kTiltDown:   return Tr("Tilt down");
+		case Move::kDrift:      return Tr("Drift");
+		case Move::kZoomIn:     return Tr("Zoom in");
+		case Move::kZoomOut:    return Tr("Zoom out");
+		case Move::kOrbitLeft:  return Tr("Orbit left");
+		case Move::kOrbitRight: return Tr("Orbit right");
+		case Move::kTruckLeft:  return Tr("Slide left");
+		case Move::kTruckRight: return Tr("Slide right");
 		default:                return "?"sv;
 		}
 	}

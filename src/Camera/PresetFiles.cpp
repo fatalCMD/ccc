@@ -4,6 +4,10 @@
 #include "SD/Camera/PresetFile.h"
 #include "SD/Core/Config.h"
 #include "SD/Core/Logging.h"
+#include "SD/Core/Localization.h"
+namespace L10n = SD::Localization;
+using SD::Localization::Tr;
+using SD::Localization::Fmt;
 #include "SD/Scene/LightRig.h"
 
 #include <chrono>
@@ -232,7 +236,7 @@ namespace SD::Camera
 			preset.usable = preset.shotsOn > 0;
 			preset.skipped = static_cast<int>(a_source.warnings.size());
 			if (!preset.usable) {
-				preset.problem = "Lists no angles, so it would switch every angle off.";
+				preset.problem = Tr("Lists no angles, so it would switch every angle off.");
 			} else if (!a_source.warnings.empty()) {
 				preset.problem = a_source.warnings.front();
 			}
@@ -262,7 +266,7 @@ namespace SD::Camera
 			const auto text = ReadText(a_path);
 			if (!text) {
 				auto broken = Named(a_path);
-				broken.problem = "Couldn't be read.";
+				broken.problem = Tr("Couldn't be read.");
 				a_out.push_back(std::move(broken));
 				if (report) {
 					Log::Warn(Log::Category::kCamera, "Preset file {} couldn't be read."sv, name);
@@ -273,7 +277,7 @@ namespace SD::Camera
 			const auto file = PresetFile::Read(*text, Words());
 			if (!file.error.empty()) {
 				auto broken = Named(a_path);
-				broken.problem = "Not a valid preset file: " + file.error;
+				broken.problem = L10n::Fmt("Not a valid preset file: {0}", file.error);
 				a_out.push_back(std::move(broken));
 				if (report) {
 					Log::Warn(Log::Category::kCamera, "Preset file {} can't be used: {}"sv, name, file.error);
@@ -351,7 +355,7 @@ namespace SD::Camera
 				if (!source.preset.name.empty()) {
 					broken.name = source.preset.name;
 				}
-				broken.problem = "Starts from \"" + source.preset.use + "\", which isn't a built-in or installed preset.";
+				broken.problem = L10n::Fmt("Starts from \"{0}\", which isn't a built-in or installed preset.", source.preset.use);
 				if (missingReported.insert(broken.file + "|" + broken.name).second) {
 					Log::Warn(Log::Category::kCamera, "Preset file {}, '{}': {}"sv, broken.file, broken.name,
 						broken.problem);
@@ -547,14 +551,14 @@ namespace SD::Camera
 
 		const auto folder = PresetFolder();
 		if (folder.empty()) {
-			result.message = "Couldn't find the game's Data folder.";
+			result.message = Tr("Couldn't find the game's Data folder.");
 			return result;
 		}
 
 		std::error_code ec;
 		fs::create_directories(folder, ec);
 		if (ec) {
-			result.message = "Couldn't create the presets folder: " + ec.message();
+			result.message = L10n::Fmt("Couldn't create the presets folder: {0}", ec.message());
 			return result;
 		}
 
@@ -612,13 +616,13 @@ namespace SD::Camera
 		file.write(text.data(), static_cast<std::streamsize>(text.size()));
 		file.close();
 		if (!file) {
-			result.message = "Couldn't write " + stem + ".json.";
+			result.message = L10n::Fmt("Couldn't write {0}.json.", stem);
 			Log::Warn(Log::Category::kCamera, "Preset export failed: couldn't write {}."sv, Log::Utf8(path.wstring()));
 			return result;
 		}
 
 		result.ok = true;
-		result.message = "Saved as SKSE/Plugins/SceneDirector/Presets/" + stem + ".json.";
+		result.message = L10n::Fmt("Saved as SKSE/Plugins/SceneDirector/Presets/{0}.json.", stem);
 		Log::Info(Log::Category::kCamera, "Exported preset '{}' ({} angle(s) on) to {}."sv, preset.name,
 			preset.angles.size(), Log::Utf8(path.wstring()));
 

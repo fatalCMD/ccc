@@ -33,6 +33,29 @@ the start of their reply.
 Open **Cinematic Conversation Camera** in SKSE Menu Framework. Pages cover
 Presets, Camera, Shots, Screen, Faces, Keys and About. There is no MCM.
 
+### Language
+
+Every string the menu draws comes from a JSON dictionary in
+`Data/SKSE/Plugins/SceneDirector/Languages/`. `en.json` ships with the mod and
+is the default; `zh.json` is a Simplified Chinese translation. The **Language**
+control on the About page lists every dictionary in that folder (each names
+itself in its own `$name` entry) and remembers the choice in `SKSE/Plugins/SceneDirector/language.cfg` (a one-line record written atomically, outside the profile API that a mod manager can shadow) and mirrors it into `[Interface] sLanguage` of `SD_user.ini`. A key missing from a translation
+falls back to English, so adding a language is just dropping in another file,
+and fixing text never needs a rebuild.
+
+Translations are made by players and shared as their own mods, with the file
+at SKSE/Plugins/SceneDirector/Languages/<code>.json - see How To Translate.txt
+in that folder. With no language chosen, the menu follows the language Skyrim
+itself runs in, when a dictionary for it is installed. Pages re-read every string on the next
+frame; the framework sidebar (this mod's entry and its page names) is built
+once at launch, so it follows the language the game was started with. Log
+lines and ini section and key names stay in English.
+
+Chinese text renders when the SKSE Menu Framework can draw it: keep
+`EnableChinese=true` under `[Fonts]` in `SKSEMenuFramework.ini` (its default)
+and point `PrimaryFont` at a font that covers CJK in
+`Data/SKSE/Plugins/Fonts/`.
+
 Defaults are in `Data/SKSE/Plugins/SD.ini`. Menu changes save to `SD_user.ini`
 and override the corresponding defaults. Updates replace SD.ini; keep SD_user.ini.
 Settings marked `(restart)` need a game restart.
