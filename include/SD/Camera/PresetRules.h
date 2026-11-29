@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include "SD/Core/Localization.h"
+namespace L10n = SD::Localization;
 #include <functional>
 #include <optional>
 #include <string>
@@ -574,11 +576,17 @@ namespace SD::Camera::PresetRules
 
 	// One block as a short phrase for the menu. a_nameOf turns a form into a name
 	// where the game knows one.
+	// One block as a short phrase for the menu. a_nameOf turns a form into a
+	// name where the game knows one. Fixed words come from the dictionaries,
+	// keyed by their canonical English ("rules.place.inn"), so a preset file
+	// reads in the player's language; anything unknown -- a form, a keyword,
+	// a hand-written hour range -- shows as written.
 	[[nodiscard]] inline std::string Describe(const Rules& a_rules,
 		const std::function<std::string(std::string_view)>& a_nameOf = {})
 	{
 		std::vector<std::string> parts;
-		const auto list = [&](const std::vector<std::string>& a_entries, bool a_forms) {
+		const auto list = [&](const std::vector<std::string>& a_entries, bool a_forms,
+			std::string_view a_prefix) {
 			if (a_entries.empty()) {
 				return;
 			}
@@ -589,40 +597,48 @@ namespace SD::Camera::PresetRules
 					if (auto name = a_nameOf(entry); !name.empty()) {
 						entry = std::move(name);
 					}
+				} else if (!a_prefix.empty()) {
+					entry = L10n::Get(std::string(a_prefix) + entry, entry);
 				}
-				body += (i == 0 ? "" : " or ") + entry;
+				body += (i == 0 ? std::string{} :
+				                           std::string{ L10n::Get("rules.orJoin") }) +
+				        entry;
 			}
 			parts.push_back(std::move(body));
 		};
 
 		if (a_rules.inside) {
-			parts.emplace_back(*a_rules.inside ? "indoors" : "outdoors");
+			parts.emplace_back(
+				L10n::Get(*a_rules.inside ? "rules.indoors" : "rules.outdoors"));
 		}
-		list(a_rules.location, true);
+		list(a_rules.location, true, "rules.place.");
 		if (!a_rules.time.empty()) {
 			std::vector<std::string> times;
 			for (const auto& hours : a_rules.time) {
 				times.push_back(hours.text);
 			}
-			list(times, false);
+			list(times, false, "rules.time.");
 		}
-		list(a_rules.weather, false);
-		list(a_rules.who, false);
-		list(a_rules.npc, true);
-		list(a_rules.race, true);
-		list(a_rules.faction, true);
-		list(a_rules.keyword, false);
+		list(a_rules.weather, false, "rules.weather.");
+		list(a_rules.who, false, "rules.who.");
+		list(a_rules.npc, true, "");
+		list(a_rules.race, true, "");
+		list(a_rules.faction, true, "");
+		list(a_rules.keyword, false, "");
 		if (a_rules.overheard) {
-			parts.emplace_back(*a_rules.overheard ? "overheard" : "your conversations");
+			parts.emplace_back(L10n::Get(
+				*a_rules.overheard ? "rules.overheard" : "rules.yourConversations"));
 		}
 		if (a_rules.chance) {
-			parts.push_back(std::to_string(*a_rules.chance) + "% of the time");
+			parts.push_back(L10n::Fmt("rules.chance", *a_rules.chance));
 		}
 
 		std::string out;
 		for (std::size_t i = 0; i < parts.size(); ++i) {
-			out += (i == 0 ? "" : ", ") + parts[i];
+			out += (i == 0 ? std::string{} :
+			                           std::string{ L10n::Get("rules.listJoin") }) +
+			       parts[i];
 		}
-		return out.empty() ? "always" : out;
+		return out.empty() ? std::string{ L10n::Get("rules.always") } : out;
 	}
-}
+	}

@@ -3,6 +3,8 @@
 #include "SD/Camera/ShotAngles.h"
 
 #include "SD/Camera/Space.h"
+#include "SD/Core/Localization.h"
+namespace L10n = SD::Localization;
 
 namespace SD::Camera
 {
@@ -622,50 +624,50 @@ namespace SD::Camera
 		switch (a_type) {
 		// Shots of the NPC. For the shoulder shots the camera is behind the player,
 		// hence "your".
-		case ShotType::kOverPlayerShoulder:     return "Over Your Shoulder"sv;
-		case ShotType::kOverPlayerShoulderLow:  return "Over Your Shoulder (Low)"sv;
-		case ShotType::kOverPlayerShoulderHigh: return "Over Your Shoulder (High)"sv;
-		case ShotType::kOverPlayerShoulderWide: return "Over Your Shoulder (Wide)"sv;
-		case ShotType::kDirtyNpc:           return "Over Your Shoulder (Tight)"sv;
-		case ShotType::kThreeQuarterNpc:    return "Three Quarters"sv;
-		case ShotType::kCloseUp:            return "Close Up"sv;
-		case ShotType::kExtremeClose:       return "Extreme Close Up"sv;
-		case ShotType::kCloseLow:           return "Close Up (Low)"sv;
-		case ShotType::kCloseHigh:          return "Close Up (High)"sv;
-		case ShotType::kCloseProfile:       return "Close Up (Side On)"sv;
-		case ShotType::kCloseWide:          return "Close Up (Wide)"sv;
-		case ShotType::kMediumNpc:          return "Head And Shoulders"sv;
-		case ShotType::kMediumProfile:      return "Head And Shoulders (Side On)"sv;
-		case ShotType::kLowAngle:           return "From Below"sv;
-		case ShotType::kLowProfile:         return "From Below (Side On)"sv;
-		case ShotType::kLongNpc:            return "Full Figure"sv;
-		case ShotType::kOverhead:           return "From High Above"sv;
+		case ShotType::kOverPlayerShoulder:     return L10n::Get("shot.overYourShoulder");
+		case ShotType::kOverPlayerShoulderLow:  return L10n::Get("shot.overYourShoulder.low");
+		case ShotType::kOverPlayerShoulderHigh: return L10n::Get("shot.overYourShoulder.high");
+		case ShotType::kOverPlayerShoulderWide: return L10n::Get("shot.overYourShoulder.wide");
+		case ShotType::kDirtyNpc:           return L10n::Get("shot.overYourShoulder.tight");
+		case ShotType::kThreeQuarterNpc:    return L10n::Get("shot.threeQuarters");
+		case ShotType::kCloseUp:            return L10n::Get("shot.closeUp");
+		case ShotType::kExtremeClose:       return L10n::Get("shot.extremeCloseUp");
+		case ShotType::kCloseLow:           return L10n::Get("shot.closeUp.low");
+		case ShotType::kCloseHigh:          return L10n::Get("shot.closeUp.high");
+		case ShotType::kCloseProfile:       return L10n::Get("shot.closeUp.sideOn");
+		case ShotType::kCloseWide:          return L10n::Get("shot.closeUp.wide");
+		case ShotType::kMediumNpc:          return L10n::Get("shot.headAndShoulders");
+		case ShotType::kMediumProfile:      return L10n::Get("shot.headAndShoulders.sideOn");
+		case ShotType::kLowAngle:           return L10n::Get("shot.fromBelow");
+		case ShotType::kLowProfile:         return L10n::Get("shot.fromBelow.sideOn");
+		case ShotType::kLongNpc:            return L10n::Get("shot.fullFigure");
+		case ShotType::kOverhead:           return L10n::Get("shot.fromHighAbove");
 
 		// Shots of the player.
-		case ShotType::kOverNpcShoulder:        return "Over Their Shoulder"sv;
-		case ShotType::kOverNpcShoulderLow:     return "Over Their Shoulder (Low)"sv;
-		case ShotType::kOverNpcShoulderHigh:    return "Over Their Shoulder (High)"sv;
-		case ShotType::kOverNpcShoulderWide:    return "Over Their Shoulder (Wide)"sv;
-		case ShotType::kDirtyPlayer:        return "Over Their Shoulder (Tight)"sv;
-		case ShotType::kThreeQuarterPlayer: return "Three Quarters"sv;
-		case ShotType::kClosePlayer:        return "Close Up"sv;
-		case ShotType::kExtremeClosePlayer: return "Extreme Close Up"sv;
-		case ShotType::kMediumPlayer:       return "Head And Shoulders"sv;
-		case ShotType::kPlayerProfile:      return "Side On"sv;
-		case ShotType::kPlayerLow:          return "From Below"sv;
-		case ShotType::kHighAngle:          return "From Above"sv;
-		case ShotType::kLongPlayer:         return "Full Figure"sv;
-		case ShotType::kPlayerOverhead:     return "From High Above"sv;
+		case ShotType::kOverNpcShoulder:        return L10n::Get("shot.overTheirShoulder");
+		case ShotType::kOverNpcShoulderLow:     return L10n::Get("shot.overTheirShoulder.low");
+		case ShotType::kOverNpcShoulderHigh:    return L10n::Get("shot.overTheirShoulder.high");
+		case ShotType::kOverNpcShoulderWide:    return L10n::Get("shot.overTheirShoulder.wide");
+		case ShotType::kDirtyPlayer:        return L10n::Get("shot.overTheirShoulder.tight");
+		case ShotType::kThreeQuarterPlayer: return L10n::Get("shot.threeQuarters");
+		case ShotType::kClosePlayer:        return L10n::Get("shot.closeUp");
+		case ShotType::kExtremeClosePlayer: return L10n::Get("shot.extremeCloseUp");
+		case ShotType::kMediumPlayer:       return L10n::Get("shot.headAndShoulders");
+		case ShotType::kPlayerProfile:      return L10n::Get("shot.sideOn");
+		case ShotType::kPlayerLow:          return L10n::Get("shot.fromBelow");
+		case ShotType::kHighAngle:          return L10n::Get("shot.fromAbove");
+		case ShotType::kLongPlayer:         return L10n::Get("shot.fullFigure");
+		case ShotType::kPlayerOverhead:     return L10n::Get("shot.fromHighAbove");
 
 		// Shots of the pair and of the room.
-		case ShotType::kTwoShot:            return "Both Of You"sv;
-		case ShotType::kProfile:            return "Both Of You (Side On)"sv;
-		case ShotType::kWide:               return "Wide"sv;
-		case ShotType::kMaster:             return "The Whole Room"sv;
-		case ShotType::kGroundLevel:        return "From The Floor"sv;
-		case ShotType::kDistant:            return "From Far Off"sv;
-		case ShotType::kDistantLow:         return "From Far Off (Low)"sv;
-		default:                            return "unknown"sv;
+		case ShotType::kTwoShot:            return L10n::Get("shot.bothOfYou");
+		case ShotType::kProfile:            return L10n::Get("shot.bothOfYou.sideOn");
+		case ShotType::kWide:               return L10n::Get("shot.wide");
+		case ShotType::kMaster:             return L10n::Get("shot.theWholeRoom");
+		case ShotType::kGroundLevel:        return L10n::Get("shot.fromTheFloor");
+		case ShotType::kDistant:            return L10n::Get("shot.fromFarOff");
+		case ShotType::kDistantLow:         return L10n::Get("shot.fromFarOff.low");
+		default:                            return L10n::Get("shot.unknown");
 		}
 	}
 
@@ -674,9 +676,10 @@ namespace SD::Camera
 	std::string_view SubjectName(ShotType a_type) noexcept
 	{
 		if (IsNeutral(a_type)) {
-			return "room"sv;
+return L10n::Get("subject.room");
 		}
-		return FavoursNpc(a_type) ? "them"sv : "you"sv;
+		return FavoursNpc(a_type) ? L10n::Get("subject.them") :
+			L10n::Get("subject.you");
 	}
 
 	// Never rename these. They're keys in the player's settings file, and a rename
@@ -1106,20 +1109,20 @@ namespace SD::Camera
 	std::string_view MoveLabel(Move a_move) noexcept
 	{
 		switch (a_move) {
-		case Move::kLocked:     return "Locked off"sv;
-		case Move::kPushIn:     return "Push in"sv;
-		case Move::kPullOut:    return "Pull out"sv;
-		case Move::kCraneUp:    return "Crane up"sv;
-		case Move::kCraneDown:  return "Crane down"sv;
-		case Move::kTiltUp:     return "Tilt up"sv;
-		case Move::kTiltDown:   return "Tilt down"sv;
-		case Move::kDrift:      return "Drift"sv;
-		case Move::kZoomIn:     return "Zoom in"sv;
-		case Move::kZoomOut:    return "Zoom out"sv;
-		case Move::kOrbitLeft:  return "Orbit left"sv;
-		case Move::kOrbitRight: return "Orbit right"sv;
-		case Move::kTruckLeft:  return "Slide left"sv;
-		case Move::kTruckRight: return "Slide right"sv;
+		case Move::kLocked:     return L10n::Get("move.locked");
+		case Move::kPushIn:     return L10n::Get("move.pushIn");
+		case Move::kPullOut:    return L10n::Get("move.pullOut");
+		case Move::kCraneUp:    return L10n::Get("move.craneUp");
+		case Move::kCraneDown:  return L10n::Get("move.craneDown");
+		case Move::kTiltUp:     return L10n::Get("move.tiltUp");
+		case Move::kTiltDown:   return L10n::Get("move.tiltDown");
+		case Move::kDrift:      return L10n::Get("move.drift");
+		case Move::kZoomIn:     return L10n::Get("move.zoomIn");
+		case Move::kZoomOut:    return L10n::Get("move.zoomOut");
+		case Move::kOrbitLeft:  return L10n::Get("move.orbitLeft");
+		case Move::kOrbitRight: return L10n::Get("move.orbitRight");
+		case Move::kTruckLeft:  return L10n::Get("move.slideLeft");
+		case Move::kTruckRight: return L10n::Get("move.slideRight");
 		default:                return "?"sv;
 		}
 	}

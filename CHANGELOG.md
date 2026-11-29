@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+New:
+
+- **Translated interface.** Every string the settings menu draws now comes
+  from a JSON dictionary in `Data/SKSE/Plugins/SceneDirector/Languages/`
+  instead of the DLL. `en.json` is the default and the fallback for every
+  other language; `zh.json` (Simplified Chinese) ships alongside it. A
+  **Language** dropdown on the About page lists every dictionary in the
+  folder — each names itself in its own `$name` entry — and remembers the
+  choice in `[Interface] sLanguage` of `SD_user.ini`. A key missing from a
+  translation falls back to English, so a language is just another file and
+  text fixes never need a rebuild. Pages re-read every string on the next
+  frame; the framework sidebar is built once at launch and follows the
+  language the game was started with. Log lines and ini keys stay in English.
+  Chinese glyphs need `[Fonts] EnableChinese=true`
+  in `SKSEMenuFramework.ini` (its default) and a CJK-capable font in
+  `Data/SKSE/Plugins/Fonts/`.
+
+Changed:
+
+- The build pins `/utf-8`, so the sources compile the same on every system
+  code page; before, a non-Western code page could fail the build on files
+  it had never touched.
+
 ## 1.5.5 — 2026-11-10
 
 New:

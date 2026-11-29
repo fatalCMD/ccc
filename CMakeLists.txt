@@ -84,7 +84,11 @@ if(MSVC)
 		# the coroutine types into std::experimental and takes them out of std,
 		# and CommonLibSSE-NG's headers name std::coroutine_handle directly.
 		# Nothing in this project is a coroutine; the flag was inherited.
-		/MP /W4 /WX /permissive-
+		#
+		# /utf-8 pins both source and execution charset: the sources hold UTF-8
+		# test strings, and without the flag MSVC reads them through the system
+		# codepage, which mangles a quote into a mojibake suffix and fails.
+		/MP /W4 /WX /permissive- /utf-8
 		/Zc:alignedNew /Zc:auto /Zc:__cplusplus /Zc:externC /Zc:externConstexpr
 		/Zc:forScope /Zc:hiddenFriend /Zc:implicitNoexcept /Zc:lambda
 		/Zc:noexceptTypes /Zc:preprocessor /Zc:referenceBinding /Zc:rvalueCast
@@ -130,14 +134,22 @@ if(SD_BUILD_TESTS)
 	add_executable(SceneTriggerTests tests/SceneTrigger.test.cpp)
 	add_executable(SceneScriptTests tests/SceneScript.test.cpp)
 	add_executable(TripodTests tests/Tripod.test.cpp)
-	add_executable(PresetFileTests tests/PresetFile.test.cpp)
+	add_executable(PresetFileTests tests/PresetFile.test.cpp
+	src/Core/Localization.cpp)
+# Describe() reads the English dictionary, so the test stages the shipped
+# files where Localization looks: beside the exe, under Data/.
+add_custom_command(TARGET PresetFileTests POST_BUILD
+	COMMAND "${CMAKE_COMMAND}" -E copy_directory
+		"${CMAKE_CURRENT_SOURCE_DIR}/config/Languages"
+		"$<TARGET_FILE_DIR:PresetFileTests>/Data/SKSE/Plugins/SceneDirector/Languages"
+	VERBATIM)
 	add_executable(SubtitleCodeTests tests/SubtitleCode.test.cpp)
 	target_link_libraries(PresetFileTests PRIVATE nlohmann_json::nlohmann_json)
 	foreach(SD_TEST_TARGET IN ITEMS SightGeometryTests VisibilityRecoveryTests ShotSelectionTests ShotAnglesTests ExpressionModelTests BrowMotionTests UpperFaceTests RegionalGeometryTests DialogueDisplayOverrideTests DialoguePhaseTests PlayerVoiceHandoffTests FaceFrameTests ReactionShotsTests ListenerPerformanceTests ActingTests UpperFaceTestTests ExpressionProfilesTests SettingsCacheTests SubtitlePlacementTests PersuasionBeatTests SceneTriggerTests SceneScriptTests TripodTests PresetFileTests SubtitleCodeTests)
 		target_include_directories(${SD_TEST_TARGET} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 		target_compile_features(${SD_TEST_TARGET} PRIVATE cxx_std_20)
 		if(MSVC)
-			target_compile_options(${SD_TEST_TARGET} PRIVATE /W4 /WX /permissive-)
+			target_compile_options(${SD_TEST_TARGET} PRIVATE /W4 /WX /permissive- /utf-8)
 		else()
 			target_compile_options(${SD_TEST_TARGET} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 		endif()
@@ -151,7 +163,7 @@ if(SD_BUILD_TESTS)
 	target_include_directories(ConfigIntegrationTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 	target_precompile_headers(ConfigIntegrationTests PRIVATE include/SD/Core/PCH.h)
 	target_compile_features(ConfigIntegrationTests PRIVATE cxx_std_23)
-	target_compile_options(ConfigIntegrationTests PRIVATE /W4 /WX /permissive-)
+	target_compile_options(ConfigIntegrationTests PRIVATE /W4 /WX /permissive- /utf-8)
 	target_link_libraries(ConfigIntegrationTests PRIVATE CommonLibSSE::CommonLibSSE)
 	add_test(NAME ConfigIntegrationTests COMMAND ConfigIntegrationTests)
 endif()
@@ -172,4 +184,9 @@ add_custom_command(TARGET "${PROJECT_NAME}" POST_BUILD
 		"$<TARGET_FILE:${PROJECT_NAME}>" "${CMAKE_BINARY_DIR}/stage/SKSE/Plugins/"
 	COMMAND "${CMAKE_COMMAND}" -E copy_if_different
 		"${CMAKE_CURRENT_SOURCE_DIR}/config/SD.ini" "${CMAKE_BINARY_DIR}/stage/SKSE/Plugins/"
+	# UI dictionaries: every language is a file, so text changes and additions
+	# never need a rebuild.
+	COMMAND "${CMAKE_COMMAND}" -E copy_directory
+		"${CMAKE_CURRENT_SOURCE_DIR}/config/Languages"
+		"${CMAKE_BINARY_DIR}/stage/SKSE/Plugins/SceneDirector/Languages"
 	VERBATIM)

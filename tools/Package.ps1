@@ -28,6 +28,9 @@ $binary = Join-Path $stage 'binary'
 $source = Join-Path $stage 'source'
 New-Item -ItemType Directory -Force -Path "$binary/SKSE/Plugins", $source | Out-Null
 Copy-Item -LiteralPath $dll.FullName, "$root/config/SD.ini" -Destination "$binary/SKSE/Plugins"
+# UI dictionaries ship as data: a language or a text fix is a file, not a build.
+New-Item -ItemType Directory -Force -Path "$binary/SKSE/Plugins/SceneDirector/Languages" | Out-Null
+Copy-Item -Path "$root/config/Languages/*.json" -Destination "$binary/SKSE/Plugins/SceneDirector/Languages"
 foreach ($doc in @('README.md','USAGE.md','LICENSE','EXCEPTIONS.md','LICENSING.md','THIRD-PARTY-NOTICES.md','BUILDING.md','CHANGELOG.md')) {
     Copy-Item -LiteralPath "$root/$doc" -Destination $binary
     Copy-Item -LiteralPath "$root/$doc" -Destination $source
@@ -37,6 +40,7 @@ Copy-Item -LiteralPath "$root/licenses" -Destination $source -Recurse
 foreach ($dir in @('src','include','cmake','tests')) { Copy-Item -LiteralPath "$root/$dir" -Destination $source -Recurse }
 New-Item -ItemType Directory -Path "$source/config", "$source/tools" | Out-Null
 Copy-Item -LiteralPath "$root/config/SD.ini" -Destination "$source/config"
+Copy-Item -LiteralPath "$root/config/Languages" -Destination "$source/config" -Recurse
 Copy-Item -LiteralPath $PSCommandPath -Destination "$source/tools"
 foreach ($file in @('CMakeLists.txt','CMakePresets.json','vcpkg.json','vcpkg-configuration.json','.gitmodules','NEXUS_DESCRIPTION.bbcode')) {
     Copy-Item -LiteralPath "$root/$file" -Destination $source

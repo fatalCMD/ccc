@@ -1,4 +1,6 @@
 #include "SD/Camera/Director.h"
+#include "SD/Core/Localization.h"
+namespace L10n = SD::Localization;
 #include "SD/Camera/FaceFrame.h"
 
 #include "SD/Camera/Presets.h"
@@ -786,7 +788,7 @@ namespace SD::Camera
 				a_cp == 0x30FB ||                          // ・
 				(a_cp >= 0xFF01 && a_cp <= 0xFF0F) ||      // ！ through ／
 				(a_cp >= 0xFF1A && a_cp <= 0xFF20) ||      // ： through ＠, which is where ？ lives
-				a_cp == 0x2026;                            // …
+				a_cp == 0x2026;                            // ...
 		}
 
 		// Characters per word in unspaced scripts. A Chinese word averages about 1.5
@@ -3130,7 +3132,7 @@ namespace SD::Camera
 				} else {
 					const char* who = a_speaker->GetName();
 					Log::Info(Log::Category::kDialogue,
-						"Ignored a line from {} — not one of the two being filmed."sv,
+						"Ignored a line from {} -- not one of the two being filmed."sv,
 						(who && *who) ? who : "<unnamed>");
 					return;
 				}
@@ -6328,7 +6330,7 @@ namespace SD::Camera
 			if (!partner || partner.get() != a_speaker) {
 				const char* who = a_speaker ? a_speaker->GetName() : nullptr;
 				Log::Info(Log::Category::kDialogue,
-					"Ignored a line from {} — not the partner this conversation is staged on."sv,
+					"Ignored a line from {} -- not the partner this conversation is staged on."sv,
 					(who && *who) ? who : "<unnamed>");
 				return;
 			}
@@ -7167,10 +7169,10 @@ namespace SD::Camera
 	std::string_view FramingLabel(Framing a_framing) noexcept
 	{
 		switch (a_framing) {
-		case Framing::kThem: return "them"sv;
-		case Framing::kYou:  return "you"sv;
-		case Framing::kRoom: return "the room"sv;
-		default:             return "automatic"sv;
+		case Framing::kThem: return L10n::Get("framing.them");
+		case Framing::kYou:  return L10n::Get("framing.you");
+		case Framing::kRoom: return L10n::Get("framing.theRoom");
+		default:             return L10n::Get("framing.automatic");
 		}
 	}
 
